@@ -1,5 +1,7 @@
 # `arkcli helper` Reference
 
+> **Agent Plan Team shared package:** an administrator in a concrete Project can create a `agent-plan-team-shared-pool` profile through the interactive Helper picker. Helper can fetch the console-visible Pool Key for that Project, otherwise it uses a masked manual Key prompt. It never substitutes ordinary/seat keys and configures a concrete model without project-wide route writes. Standard personal/team Agent Plans remain supported.
+
 Read [`../SKILL.md`](../SKILL.md) first. This reference documents the BytePlus
 Helper surface and its local configuration effects.
 
@@ -8,6 +10,7 @@ Helper surface and its local configuration effects.
 ```bash
 arkcli helper
 arkcli helper list
+arkcli helper status [harness]
 arkcli helper configure <harness> \
   [--profile <profile-name>] \
   [--model <model-id>] \
@@ -19,8 +22,8 @@ arkcli helper reset <harness> \
   [--codex-profile <profile-name>]
 ```
 
-Supported harness IDs are `claude-code`, `codex`, `opencode`, `openclaw`, and
-`hermes`. Verify them at runtime instead of assuming:
+Supported harness IDs are `claude-code`, `codex`, `opencode`, `openclaw`,
+`hermes`, `pi`, and `zcode`. Claude Code supports `--claude-profile cli|desktop|all`; consult the Desktop reference before changing its native configuration. Verify clients at runtime instead of assuming:
 
 ```bash
 arkcli helper list
@@ -86,8 +89,12 @@ surface. Do not generate either `arkcli --dry-run helper ...` or
 
 ## Coding Plan Profiles
 
+Personal Agent Plan uses dedicated `RealAgentPlanPersonal` Keys; Agent Plan Team uses a Running seat Key. Ordinary Key selection cannot repair them. Personal credential export must pass the common agreement authorizer before settings writes.
+
 Accepted plan profile types are:
 
+- `agent-plan`
+- `agent-plan-team`
 - `coding-plan`
 - `coding-plan-team`
 
@@ -103,8 +110,10 @@ For a plan profile:
 
 - `--endpoint` is invalid;
 - `--model` is optional;
-- if `--model` is omitted, arkcli uses the selected or first model available
-  from that profile;
+- concrete `--model` values come from the plan VirtualModelID catalog, not the
+  LatestModel route-target list;
+- if `--model` is omitted, arkcli prefers the direct ModelName matching the
+  current route, then `ark-code-latest`, then the first direct model available;
 - the selected profile must contain its stored default API key.
 
 If a personal `coding-plan` stored key is missing, refresh its ordinary key
@@ -127,8 +136,10 @@ Helper plan configuration.
 ### ZCode model limits
 
 `helper configure zcode` writes `$ZCODE_HOME/v2/config.json` (default
-`$HOME/.zcode/v2/config.json`). Each model limit comes from ArkModels metadata;
-Helper does not apply a uniform fallback or infer limits from model names.
+`$HOME/.zcode/v2/config.json`). For Plan models, each limit comes first from
+the Plan API `ModelCapability`; ArkModels fills only missing fields, followed
+by the built-in compatibility table for fields still unknown. Helper does not
+apply a uniform limit or dynamically infer limits from model names.
 
 - `limit.context` preserves `context_window` exactly for ZCode context
   accounting and compaction.
@@ -139,6 +150,21 @@ Helper does not apply a uniform fallback or infer limits from model names.
 - A missing field is omitted independently. If both fields are unknown, the
   entire `limit` object is omitted. `ark-code-latest` does not inherit a
   static model limit when authoritative target metadata is unavailable.
+
+The interactive smart-routing picker uses only LatestModel route candidates.
+The concrete-model picker and persisted Agent model catalog use only
+VirtualModelID entries, plus a synthetic `ark-code-latest` entry. Load labels
+are shown only for `Load.Status=1` with `Load.Level=1/2/3`.
+
+Helper keeps only verified text conversation models in the concrete picker,
+persisted Agent catalog, and explicit `configure --model` selection. Text models
+may accept image, video, or audio input. Image/video generation, embedding,
+dedicated speech, and unverified models are excluded. Plan capability metadata
+takes precedence; ArkModels fills missing fields. Missing output metadata is
+accepted only when the direct ModelName matches a LatestModel text route in the
+same Plan, while `ark-code-latest` remains a dynamic routing entry. Catalog
+failures and empty eligible catalogs stop configuration before Harness writes;
+an explicit `--model` cannot bypass validation.
 
 For an `InvalidParameter` 400 caused by an old ZCode output limit, upgrade
 ArkCLI, rerun the original `arkcli helper configure zcode ...` command, and
@@ -161,10 +187,12 @@ Platform rules:
 
 - `--endpoint` is required;
 - `--model` is invalid;
-- the current identity must be an SSO sub-user;
+- the current identity must be an SSO sub-user (root accounts skip the
+  ownership filter and see all eligible Endpoints in the project);
 - the Endpoint must be owned by that current sub-user;
 - the Endpoint must be Running;
-- the Endpoint must explicitly support text output.
+- the bound foundation model must have an exact `LLM` or `Router` entry in its raw `FoundationModelTag.Domains`; missing or unmatched domains are rejected.
+- `FilterDomains`, `FilterTaskTypes`, `TaskTypes`, and `CustomizedTags` do not admit or exclude models. Multimodal text-output models use `LLM` in this taxonomy.
 
 Text-output multimodal Endpoints are allowed. Image-only, video-only, 3D,
 audio-only, embedding-only, and unknown-output Endpoints are excluded.
@@ -264,7 +292,7 @@ explicit confirmation before running it.
 |---|---|---|
 | Parent command cannot prompt | No interactive TTY is available. | Use `arkcli helper configure <harness> ...`. |
 | Login or session error | The selected operation needs a valid BytePlus identity. | Run `arkcli auth login`, then retry. |
-| Unsupported profile type | Helper accepts only Platform, Coding Plan, and Coding Plan Team profiles. | Use `arkcli auth whoami --format json` for the current summary. If the user explicitly asks to switch, explain that Profile reads may synchronize remote keys and write back local key state before entering the `arkcli-profile` workflow. |
+| Unsupported profile type | Helper accepts Platform, Agent Plan personal/team, and Coding Plan personal/team profiles. | Use `arkcli auth whoami --format json` for the current summary. If the user explicitly asks to switch, explain that Profile reads may synchronize remote keys and write back local key state before entering the `arkcli-profile` workflow. |
 | Missing personal Coding Plan API key | The selected personal plan profile has no usable ordinary-pool key. | Run `arkcli profile apikey refresh`; use `arkcli auth apikey` only to interactively select an ordinary key. |
 | Missing Coding Plan Team API key | No usable key was returned for a Running team seat. | Restore or assign the seat, then refresh. Do not use `auth apikey`; its ordinary pool is unrelated. |
 | No user-owned Endpoint | No eligible Endpoint belongs to the current sub-user. | Run `arkcli infer endpoint create`. |

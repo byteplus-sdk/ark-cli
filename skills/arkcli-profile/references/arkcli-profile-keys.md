@@ -77,6 +77,8 @@ and masked `new_default`.
 
 ## Refresh keys
 
+Key lookup uses the target profile's raw project scope, never its display label. Team account-wide scope resolves to the `default` project; concrete project scope is preserved. Missing/non-Running seats and empty seat Keys fail without using the ordinary Key pool. Shared-package Keys remain manual and cannot be refreshed from a pool.
+
 ```bash
 arkcli profile apikey refresh
 arkcli profile apikey refresh --profile <profile-name>
@@ -89,6 +91,8 @@ by its type:
 |---|---|
 | `platform` | Platform API key inventory |
 | `coding-plan` | Platform API key inventory used by personal Coding Plan |
+| `agent-plan` | Dedicated active API Keys with scene `RealAgentPlanPersonal`; never ordinary keys |
+| `agent-plan-team` | `GetSeatInfo.Result.ApiKey` from the assigned Running Agent Plan Team seat (`Scene=agent_plan_enterprise`) |
 | `coding-plan-team` | `GetSeatInfo.Result.ApiKey` from the assigned Running Coding Plan Team seat |
 
 It does not rotate, create, or revoke a backend key.

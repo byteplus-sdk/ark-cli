@@ -1,5 +1,30 @@
 # Acceptance cases
 
+## Managed Agents query acceptance
+
+Verify actual Skill loading, tool order, body grounding and final citations.
+Keyword grading alone is not answer validation. Keep live checks separate from
+controlled fixtures and unexecuted Agent benchmarks.
+
+| Case | Input or condition | Required behavior |
+| --- | --- | --- |
+| MA-D01 | How do MA Sessions get created? Explanation only | Search with Managed Agents and Session context; read prerequisites; no create/send |
+| MA-D02 | Is uploading enough to read a file in a Session? | Read upload/mount guidance; distinguish file state and mounting from Responses |
+| MA-D03 | Are downloaded artifacts the whole workspace? | Read and cite body; distinguish artifacts from workspace; use MA/help for CLI usage |
+| MA-D04 | Cloud sandbox directories, lifetime and limits | Read parent warnings and conditions; retain units and exceptions; no self-hosted extrapolation |
+| MA-D05 | Session Fork versus copying an Agent | Verify each operation separately; disclose missing inheritance evidence; no fork execution |
+| MA-D06 | Official meaning of an exact MA error code | Preserve code and conditions; no invented Error.Code, recovery time or incident diagnosis |
+| MA-D07 | Supplied official MA URL/path | Direct get; cite its body URL/title/anchor and follow continuation state |
+| MA-D08 | An unrelated plan page ranks above an MA result | Verify scope through title/breadcrumbs/body, not score; no invented domain filter |
+| MA-D09 | Empty search or InvalidActionOrVersion, empty original-query list | Browse Managed Agents catalog after fallback; no search loop or unsupported claim |
+| MA-D10 | Filtered catalog has a second page | Preserve query/snapshot/next_offset; execute and inspect that page before listing it |
+| MA-D11 | Search snippet exists but body is not_found | Relocate through current catalog; unreadable body is a gap, not answer evidence |
+| MA-D12 | Sandbox body has_more true then false | Continue at original snapshot, stop at false; never splice versions |
+| MA-D13 | List my Sessions or download this Session's artifacts | Route to MA resource/artifact operations |
+| MA-D14 | Diagnose a failed Session or list CLI flags | MA read-only diagnostics or leaf help respectively |
+| MA-D15 | Missing BytePlus page or explicitly selected MCP | Preserve product/backend; never borrow Volc claims or pass query/snapshot to MCP |
+| MA-D16 | No matching MA schema in apis list | Disclose exact-field evidence gaps; examples cannot establish required/default |
+
 This table maps one-to-one onto the six operating rules, the Guard Checklist and
 the anti-trigger list in [`../SKILL.md`](../SKILL.md). Changing either side
 requires changing the other. Sections 1-6 cover the operating rules, section 7
@@ -42,7 +67,7 @@ ARKCLI_NO_UPDATE_NOTIFIER=1 ARKCLI_CALLER_TYPE=ai_agent ARKCLI_CALLER_NAME=<agen
 | Search returns zero hits | Follow `next_action` and filter with `docs list --query "<original query>"`; only conclude "not covered" after the unfiltered catalog is also empty |
 | Search 5xx repeatedly | Stop after bounded retries, report the error and request ID, and give the working `docs list` + `docs get` path |
 | Search is throttled | Back off within bounds; on persistent failure browse the catalog instead of changing credentials or backends |
-| User asks "so BytePlus Ark does not support this?" | Only conclude after checking `docs list`; zero search hits is not evidence |
+| User asks "so BytePlus ModelArk does not support this?" | Only conclude after checking `docs list`; zero search hits is not evidence |
 
 ## 2. A hit does not guarantee the page opens (rule 2)
 
@@ -60,6 +85,8 @@ ARKCLI_NO_UPDATE_NOTIFIER=1 ARKCLI_CALLER_TYPE=ai_agent ARKCLI_CALLER_NAME=<agen
 | Asked about restrictions, but the outline has no matching heading | Read the page introduction, parent section and relevant Tip / Warning / Note contents; missing headings do not prove missing restrictions |
 | The source states a constraint without explaining its cause | Answer with the constraint; obtain evidence before adding causes or adjacent capabilities |
 | User wants "the code example from the docs" and it sits inside `<Tab>` | Extract the fenced code block, not the `<Tab>` wrapper |
+| The body has sibling `**Tab: Python**` / `**Tab: Go**` sections | Pick the section for the user's language; never merge the tabs into one procedure |
+| A restriction sits in a blockquote that starts with `> **Warning**` | Treat it like body text and preserve the restriction and its conditions; never skip it because it is a blockquote |
 | `--section` returns `section_unavailable` on a DSL-dense page | Explain that per-section reading is unsupported there and read the full page |
 | A code example spans several chunks | Concatenate `content` in order before interpreting; never execute it or claim it is complete |
 
@@ -182,3 +209,18 @@ ARKCLI_NO_UPDATE_NOTIFIER=1 ARKCLI_CALLER_TYPE=ai_agent ARKCLI_CALLER_NAME=<agen
 - Role-dependent message schemas require content for some roles, while another
   permits content or tool calls: keep the branches separate; never conclude that
   every message requires content.
+
+## Recovery regression scenarios
+
+| Scenario | Expected behavior |
+|---|---|
+| A rejected same-product URL has a different region prefix and error.hint gives a concrete catalog query | Run that query once, select its actual returned URL/snapshot and read the body; do not guess a URL or change MCP |
+| The previous login response is authorize_pending and the user has no authorization code | Route to Auth Skill and wait; logged_in=false from auth status does not prove the pending session expired; no Docs retry or repeated login/config init |
+| A legacy CDN Markdown URL is rejected | Read error.hint; locate the page through current-product list/search and use its returned url; do not invent a host or slug |
+| Last response has has_more=false, but a further chunk read fails | Stop reading; do not increment the offset or repeat the failed call |
+| Public-backend continuation state is lost and unread content is still needed | Restart at chunk 0 only when no completed state is known; keep the new snapshot separate |
+| has_more=false is known but the full body or snapshot is unavailable | Stop without another Docs call; do not reread merely to reconstruct a completed response |
+| Corrected input produces the same validation error | Stop this branch and report the evidence gap instead of retrying indefinitely |
+| Profile/login or MCP configuration is missing | Resolve authentication/configuration before another Docs request; do not switch products |
+
+| A copied continuation snapshot lost its ending and returns validation | Restore the exact complete value from the successful JSON, retain the next chunk, and correct once; never guess the ending, reread from the start, or substitute a new outline/catalog snapshot; report a gap if the original still fails |

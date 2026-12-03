@@ -48,8 +48,8 @@ arkcli usage seats --product coding-plan-team --with-usage  # Percent only (Codi
 
 | Parameter | Required | Type | Description |
 |---|---|---|---|
-| `--product` | Yes | string | Team plan ID: `coding-plan-team`. **Personal plans are unsupported** because they have no seat concept |
-| `--biz-info` | No | string | Tier filter: `lite/pro` (CodingPlan) |
+| `--product` | Yes | string | Team plan ID: `agent-plan-team` or `coding-plan-team`. **Personal plans are unsupported** because they have no seat concept |
+| `--biz-info` | No | string | Tier filter: `small/medium/large/max` (Agent Plan), `lite/pro` (Coding Plan) |
 | `--billing-status` | No | string slice | Billing status filter (repeatable): `Pending` / `Running` / `Expired` / `Reclaimed` |
 | `--seat-status` | No | string | Seat status: `Idle` / `Active`. `Idle` means unbound and available; `Active` means bound |
 | `--user-id` | No | string slice | Filter by sub-user ID (repeatable; more than one value triggers client-side parallel fan-out) |

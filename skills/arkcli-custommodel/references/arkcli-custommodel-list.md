@@ -14,7 +14,7 @@ arkcli models custommodel list [flags]
 # List all custom models with default pagination
 arkcli models custommodel list
 
-# List only custom models created by the current SSO sub-user
+# List only custom models created by the current IAM sub-user (SSO or verified AK/SK)
 arkcli models custommodel list --mine
 
 # Filter by status; use comma-separated values or repeat the flag
@@ -44,7 +44,7 @@ arkcli models custommodel list --mine --page-all --page-delay 500
 
 | Parameter | Required | Type | Description |
 |---|---|---|---|
-| `--mine` | No | bool | Return only custom models created by the current SSO sub-user |
+| `--mine` | No | bool | Return only custom models created by the current IAM sub-user (SSO or verified, identity-bound BytePlus AK/SK) |
 | `--statuses` | No | string list | `preparation` / `processing` / `ready` / `failed` / `exporting` / `exportfailed` |
 | `--customization-types` | No | string list | `lora` / `sft` / `dpolora` / `dpo` / `grpolora` / `grpo` / `ppo` / `opdlora` / `opd` / `pretrain` |
 | `--supported-customization-types` | No | string list | Filter by customization types supported by the underlying base model |
@@ -58,6 +58,11 @@ arkcli models custommodel list --mine --page-all --page-delay 500
 | `--sort-order` | No | string | Sort direction; only `asc` / `desc` are accepted; defaults to `desc` |
 
 ## Output
+
+`--mine` sends `Filter.Mine=true` to the custom-model ID query; the subsequent
+detail query uses only the returned IDs. Root accounts and unbound/mismatched
+identities remain rejected. Never remove this filter or switch authentication
+methods to work around a permission error.
 
 - `--format json` and `--format yaml` preserve the complete execution and pagination response.
 - `--format table` and `--format csv` expand the list to one row per `result.items[]` entry instead of rendering the whole `result` as a map.

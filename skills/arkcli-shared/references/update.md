@@ -115,3 +115,12 @@ equals `latest`. Never report success after a command or verification failure.
 Do not simulate automatic updates with cron, a system service, or an Agent
 scheduled task. Never interrupt a normal business command or change its exit
 code because an update exists.
+
+
+## Installation and default entry
+
+The last successful installation selects the default command, including product/source switching and explicit downgrades. For BytePlus, use `~/.local/share/arkcli-npm/byteplus` as the npm prefix and the explicit npmjs registry. After npm succeeds, invoke the new package's `scripts/run.js` with `_install-entry --source npm --shell bash|zsh`, capture stdout, and evaluate it in the same parent-shell installation command. This explicit step also works with `--ignore-scripts`. On PowerShell, use its actual `$PROFILE` and the prefix-local `node_modules/@byteplus/ark-cli/scripts/run.js`.
+
+The managed entry lives in `.arkcli-managed` under the user bin directory, outside npm's registered bin file. It delegates to the owned npm shim or native recovery entry. Old uninstall and background update must not change the selected default. Preserve user aliases/functions; report any remaining shadowing. Record installation status, actual bare-command path, version, and compiled product separately. An agent subprocess cannot change the user's already-open parent terminal.
+
+Native Shell supports `--activate-shell bash|zsh|sh`; stdout contains only the installed CLI's activation fragment and installation logs go to stderr. The parent shell applies it within the same command. Original bare npm/curl commands retain their installation capability but do not promise immediate cross-install selection. `_install-entry` is hidden local maintenance and does not support Client Preview; never add `--dry-run`.

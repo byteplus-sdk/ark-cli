@@ -4,9 +4,43 @@ BytePlus Ark CLI provides command-line access and Agent Skills for BytePlus Ark.
 
 ## Install
 
+This Zsh command installs the package, verifies its entry, and activates it in
+the current terminal. For Bash, replace `--activate-shell zsh` with `--activate-shell bash`.
+Product-specific prefixes prevent collisions with other Ark CLI products:
+
 ```shell
-npm install -g @byteplus/ark-cli@latest
+{
+  _arkcli_script=$(curl -fsS 'https://sf16-sg.tiktokcdn.com/obj/eden-sg/psjryh/ljhwZthlaukjlkulzlp/prod/install.sh') &&
+  _arkcli_activation=$(printf '%s\n' "$_arkcli_script" | sh -s -- \
+    --activate-shell zsh --install-npm @byteplus/ark-cli@latest) &&
+  eval "$_arkcli_activation"
+}
 ```
+
+In PowerShell:
+
+```powershell
+& {
+  $saved = $env:ARKCLI_INSTALL_NPM
+  try {
+    $env:ARKCLI_INSTALL_NPM = '@byteplus/ark-cli@latest'
+    Invoke-Expression ((Invoke-WebRequest -UseBasicParsing 'https://sf16-sg.tiktokcdn.com/obj/eden-sg/psjryh/ljhwZthlaukjlkulzlp/prod/install.ps1').Content)
+  } finally { $env:ARKCLI_INSTALL_NPM = $saved }
+}
+```
+
+Specify an exact older version to downgrade, including packages that predate entry activation. A verified temporary current helper activates historical targets; new packages activate directly with lifecycle scripts disabled. The installer removes temporary helpers and leaves running helper/exp processes until they exit. Use ARKCLI_NPM_PREFIX and ARKCLI_NPM_REGISTRY to select a prefix and registry.
+
+The managed entry selects the real product binary for the current terminal's
+next `arkcli` command and new terminals that load their profiles. User-defined
+aliases and functions remain under user control. Plain `npm install -g ...`
+retains its installation behavior; the complete command above handles
+activation in the calling terminal after mixed installations.
+
+The public npm install includes the CLI binary and English Skills for your platform.
+Run `arkcli +connect` when you want to sync those Skills to an agent. With
+`--refresh`, the CLI verifies the local files and repairs missing or damaged
+Skills from the exact installed platform package version on npm.
 
 After installing the CLI, authenticate and install the bundled Skills into the supported local agents:
 

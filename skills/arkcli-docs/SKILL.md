@@ -1,7 +1,7 @@
 ---
 name: arkcli-docs
 version: 2.0.0
-description: Read and summarize BytePlus Ark official docs. Use for docs URLs, /docs/ paths, linked pages, official guidance, API contracts, required fields or failed official-page reads. Not for resource operations, API calls, CLI help or general knowledge.
+description: Read BytePlus ModelArk official docs for model integration and Managed Agents concepts, API semantics, files, artifacts, sandbox limits, Fork and error codes, even without an explicit docs request. Not for account operations, live diagnosis or CLI help.
 metadata:
   requires:
     bins: ["arkcli"]
@@ -38,6 +38,8 @@ Handle explicit official-docs requests and delegated product-knowledge gaps.
 Confirm the user's final goal using the negative-trigger table below. Never
 treat docs as the fallback for not knowing which command to use.
 
+**Preserve the requested retrieval mode.** When the user asks to search official docs without supplying a path, the first business command must be `docs search`. A page size only sets `--top-k N`; it does not select catalog filtering. Fall back to `docs list` only after this search returns an error or zero hits.
+
 Choose the entry point from the request:
 
 | Request | First business command |
@@ -51,13 +53,54 @@ Choose the entry point from the request:
 
 Read supplied official docs URLs directly, including requests to summarize a
 link or check a section. A WebFetch failure does not establish that the body
-is unavailable; `docs get` can read the same URL through its CDN pipeline.
+is unavailable; `docs get` can read the same URL through its public documentation pipeline.
+
+## Managed Agents query rules
+
+Use Docs for MA product questions such as creating Sessions, mounting files, downloading
+artifacts, sandbox limits and Fork semantics, even without the word "official".
+MA means Managed Agents; unrelated subscription plans, Responses, general model Files and Agent
+frameworks are not interchangeable. Reuse complete body evidence already available.
+Do not list account resources, create Sessions or send tasks just to explain concepts.
+
+1. Read a supplied official URL or `/docs/` path directly. Otherwise retain the object
+   and action and add `Managed Agents` context to the search, for example
+   `Managed Agents Session creation`, `Managed Agents upload mount files`,
+   `Managed Agents artifacts download`, `Managed Agents sandbox limits`, or
+   `Managed Agents Session Fork`. Preserve literal error codes; remove credentials,
+   signed URLs and account resource IDs that do not aid retrieval.
+2. Check title, breadcrumbs and body for MA scope. Prefer the Managed Agents category;
+   missing breadcrumbs require body verification. A high score or the word "Agent"
+   cannot establish product relevance. There is no `--domain ma` or `--category` flag.
+3. On public search failure or zero hits, follow the original-query catalog fallback
+   from `hint` / `next_action`. If substring matching a long question is still empty,
+   use `docs list --query "Managed Agents" --limit 20`, then select real entries.
+   Preserve query, snapshot and next_offset on catalog pages; disclose partial coverage.
+   Do not retry search with different words after `InvalidActionOrVersion`.
+   MCP still uses plain list without query/snapshot; do not change backends.
+4. Read relevant body sections, parent prerequisites and warnings before answering.
+   Continue only from returned state; cite the title and `url` of the actual body read,
+   preserving anchors. Snippets locate documents; unreadable bodies are evidence gaps.
+   Missing documentation does not prove lack of support.
+5. Verify required fields, defaults and nesting from read body or `docs apis list/spec`.
+   If no MA schema is listed, report that gap; do not derive a contract from SDK examples
+   or adjacent services. Do not apply cloud sandbox rules to self-hosted environments.
+   Distinguish Session Fork from copying an Agent, and artifacts from a full workspace.
+   MA Skill/help determines whether a CLI download command exists.
+6. Error-code meaning can use Docs. A specific failed/stuck Session belongs to
+   [`arkcli-agent`](../arkcli-agent/SKILL.md) for read-only Session/events diagnostics,
+   preserving error and RequestId. Documentation does not establish current permissions
+   or the incident's root cause. Return actual create, mount, Fork or download requests
+   to MA and continue within the user's authorization.
+
+Use the current product's sources. Do not change hosts, target or profile to import another
+product's capability claims. See [MA acceptance cases](references/evals.md#managed-agents-query-acceptance).
 
 ## Check before answering
 
 For user-facing body citations, link the document title to the documentation-site
 `url` from that same body read, preserving any returned section anchor.
-`source_url` identifies the CDN Markdown actually read for evidence verification;
+`source_url` identifies the Markdown actually read for evidence verification;
 provide it separately with a clear label only when the user needs raw Markdown
 or revision evidence. Keep `url` plus `snapshot` for CLI continuation, never
 pass `source_url` to `docs get`. MCP uses its returned `url`.
@@ -115,13 +158,25 @@ An outline alone is not body evidence.
   If continuation did not run, report only pages read and the evidence gap;
   never reconstruct later entries from memory or expected ordering.
 
+## Recovering from command errors
+
+- Explain only the rejection cause established by the CLI. Canonical documentation `.md` URLs are supported; one rejected URL does not establish that the `.md` suffix is unsupported.
+
+- A rejected URL may include a concrete `arkcli docs list --query ... --limit 20` command in `error.hint`. Execute that catalog lookup, then copy a matching returned `url` and snapshot for the body read. The extracted slug is only a query, not a verified page. No match means stop this branch; a rejected URL does not authorize changing MCP configuration.
+
+- Read `error.hint` after `validation` or `not_found`. For a rejected URL that retains `/docs/<slug>`, first confirm the slug with `docs list --query "<slug>"`. Locate the document again using `url` returned by this product's `docs list` / `docs search`. Do not change hosts, guess slugs, or repeatedly pass a legacy CDN `source_url` to `docs get`. If the current catalog confirms absence, report it and stop reading that route.
+- The original tool JSON is the continuation state. Do not unnecessarily rewrite a long snapshot in the answer or recover it from your own summary on the next turn. A snapshot is an opaque complete string. Copy it exactly from the last successful JSON, including its final characters; never decode, reconstruct, abbreviate, or guess it. On continuation `validation`, compare the submitted value with that response. If copying changed it, correct it once from the last successful body JSON and retain the URL, next_chunk_start, and chunk-count; this is a parameter correction, not an identical retry. Never obtain a new snapshot through --outline, list, or search to continue an old body. An equal catalog revision does not prove body identity. If the exact original still fails or is unavailable, stop and report the unread gap. Never guess a snapshot or restart at chunk 0 when the user forbids rereading.
+- For the public documentation backend, check the terminal state first. If the last successful response or the continuation state explicitly supplied by the user has `has_more=false`, explain that the read is complete and stop without `docs get/list/search`. Missing full response text, body or snapshot does not justify rereading a completed document unless the user explicitly requests a refresh or a new read. Continue only at `has_more=true`, using the exact `next_chunk_start` and snapshot. Restart at chunk 0 only when unread content is still needed and the original continuation state cannot be recovered; keep that new read separate. Explain the supplied fields and stopping decision without inventing network-request details.
+- Do not retry validation failures with identical input. If a correction still produces the same error, stop that branch and report the gap. Only transient network/service failures use the shared bounded retry policy. Route missing profiles/login to authentication first, and resolve missing MCP configuration for the current product/backend before another Docs call.
+
 ## Six operating rules (they matter more than the flag table)
 
 ### 1. search and get/list are separate pipelines with different availability
 
 - `search` goes through a signed OpenTOP action (control plane, requires the CLI
-  identity). `get` and `list` read the published catalog and Markdown from the
-  product CDN. Different backends, different rollout schedules, different
+  identity). `list` reads the published catalog from the product CDN. `get` reads the
+  canonical page URL with `.md` appended; legacy snapshot continuations keep
+  the immutable CDN body. Different backends, different rollout schedules, different
   failure domains.
 - **A failed or empty search is never evidence that the content does not exist.**
   Fall back to `arkcli docs list --query "<original query>"` and filter the
@@ -156,11 +211,14 @@ An outline alone is not body evidence.
   result. If no body can be retrieved, say plainly that the page is unreadable
   right now.
 
-### 3. The body still contains undowngraded custom DSL
+### 3. The body may contain custom DSL
 
-Published Markdown has frontmatter stripped and the H1 restored, but it **keeps
-the documentation site's custom layout tags**, and the CLI does not downgrade
-them. A 9 KB page can easily contain dozens. Expect:
+The public backend reads the canonical page URL with `.md` appended. Common
+layout components are serialized into standard Markdown: quoted notices,
+parallel Tab sections and standard links. Tabs represent alternative recipes;
+read the relevant one without merging alternatives into one workflow. Legacy
+snapshots and embedded content may still **keep custom layout tags**; the CLI
+does not downgrade them. Expect:
 
 `<Card>`, `<Columns>`, `<ColumnsItem>`, `<Tabs>`, `<Tab>`, `<Note>`, `<Tip>`,
 `<Warning>`, `<Danger>`, `<APILink>`, `<Attachment>`, `<RenderMd>`,
@@ -186,8 +244,10 @@ These rules apply to the public backend. MCP continues with
 without a snapshot or a pinned-revision claim. Generate only the next read;
 inspect its result before deciding whether another chunk is needed.
 
-- A `snapshot` pins both the published revision and the chunk boundaries. It is
-  the only correct way to continue a read.
+- A `snapshot` pins the catalog revision, body digest and chunk boundaries.
+  It is the only correct way to continue a read. When the mutable `.md` body or
+  published document changes, continuation returns `snapshot_expired`; restart
+  instead of mixing revisions.
 - Continuation must reuse the **same** snapshot; it is mandatory whenever
   `--chunk-start > 0`.
 - Treat the snapshot as opaque: copy it completely or extract it from saved
@@ -205,7 +265,7 @@ inspect its result before deciding whether another chunk is needed.
 - When selecting a section from an outline, pass that outline's `--snapshot`
   together with `--section` so its anchor and body use the same revision.
 - For another chunk within that section, retain
-  `--section "#<returned section.id>"` and use the **new v2 snapshot returned by
+  `--section "#<returned section.id>"` and use the **new snapshot returned by
   the section read** with its `next_chunk_start`. Do not reuse the outline's
   page snapshot or drop the section and apply its offset to the whole page.
   Before the section response exists, recommend only its first-chunk read.
@@ -219,7 +279,7 @@ inspect its result before deciding whether another chunk is needed.
   and `--offset` and start at the first page). **Do not guess an offset and do
   not concatenate content
   from different revisions.**
-- `--section` returns a v2 section snapshot **bound to that heading**. It cannot
+- `--section` returns a section snapshot **bound to that heading**. It cannot
   read a different section or document, and it **must not be passed to
   `docs list`**. To start another section, drop the old snapshot and begin at
   chunk 0.
@@ -286,7 +346,8 @@ inspect its result before deciding whether another chunk is needed.
   string: parse it with `json.loads` rather than stopping because it is not a
   dict. Saving a file still requires reading and printing its request
   structures; file sizes or outer keys are not request-field evidence.
-- `search` stays on OpenTOP. `get` and `list` stay on the documentation CDN.
+- `search` stays on OpenTOP. `list` stays on the documentation CDN; `get` reads the page
+  URL with `.md` appended.
   Do not move those commands to fetch an API contract.
 - Any of `--api-mcp-url`, `ARK_DOCS_API_MCP_URL`, `--docs-mcp-url`,
   `ARK_DOCS_MCP_URL`, or `ARK_MCP_URL` selects MCP for `apis` and skips the
@@ -383,7 +444,7 @@ carries `total` (visible catalog entries, **not** search candidates),
 `has_more`, `next_offset`, `revision`, `snapshot`, `next_action`.
 
 `get`: `title`, `breadcrumbs`, `url` (documentation-site URL for user-facing
-citations and CLI document lookup), `source_url` (the actual CDN Markdown source
+citations and CLI document lookup), `source_url` (the actual Markdown source
 for evidence verification), `content`,
 `chunks[]`, `total_chunks`, `has_more`, `next_chunk_start`, `revision`,
 `snapshot`, `next_action`, plus `section{id,title}` when `--section` is used.
