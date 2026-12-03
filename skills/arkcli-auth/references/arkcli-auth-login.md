@@ -1,6 +1,6 @@
 # `auth login`
 
-Use browser SSO for an interactive workstation:
+Choose a login method in an interactive workstation:
 
 ```bash
 arkcli auth login
@@ -90,3 +90,48 @@ write. The command creates at most once, performs no more than three read-only
 status checks, saves the verified key for the current identity, and never
 prints the raw key. Use `profile apikey refresh/use` to change an existing
 Profile's default key.
+
+## AK/SK login and mutually exclusive state
+
+`arkcli auth login aksk` uses hidden Secret Key input in a TTY. Headless callers
+provide `--access-key` and either `--secret-key-stdin` or `--secret-key` (never
+both). Prefer stdin; do not print credentials. No `--dry-run` is supported.
+`--no-browser` and `--code` belong to the SSO entry, not the AK/SK subcommand.
+
+Both SSO methods and AK/SK use the same BytePlus profile onboarding. The first
+login selects Project and usage type, fetches ordinary or team-seat keys as
+appropriate, and initializes profiles/defaults. It does not purchase plans or
+create Endpoints. Same-subject relogin preserves profile choices. Another
+subject requires confirmation, including when AccountID is unchanged.
+
+Successful AK/SK activation clears SSO token, refresh token, STS, and pending
+no-browser authorization. Successful SSO activation clears permanent AK/SK.
+A stale authorization/refresh must not revive the previous login. Only the
+BytePlus state directory is changed; Volc configure-aksk is not modified.
+
+Identity verification, cancellation, or fatal initialization failure leaves
+the old login intact. Optional backfill failures are reported as partial
+onboarding, not fabricated success. A remote API-key creation explicitly
+approved earlier cannot be undone by local rollback; do not blindly repeat it.
+
+The successful JSON retains `auth_method` and `path`, and adds `onboarding`
+with `status`, `default_profile`, non-secret profile summaries and detections.
+`api_key_configured=true` means a key was stored, not that inference was tested.
+
+On `requires_confirmation`, obtain approval before a new login with `--yes`.
+On `auth_state_conflict`, request an explicit choice of SSO or AK/SK and perform
+that login; do not delete files or silently choose credentials by priority.
+Logout deletes local credentials and invalidates pending sessions, not the
+cloud access key or the user's browser session.
+
+## Same account versus same principal
+
+`path="same"` requires a matching account and IAM subject, not merely the same
+AccountID. Switching from the account owner to an IAM sub-user within that
+account is a subject switch and may correctly return `path="fresh"`. Compare
+non-secret `auth whoami` account/subject fields before drawing conclusions;
+never weaken the identity boundary just to preserve another subject's keys.
+
+Post-login account classification uses ModelArk `GetAccountInfo`. Failure of
+that metadata query remains visible as a warning; it is not replaced by a stale
+SSO value and does not roll back an already committed login.

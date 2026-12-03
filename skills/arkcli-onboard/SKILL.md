@@ -112,7 +112,7 @@ Step 4  Return the production integration result
 
 Reuse an Endpoint only when all of these are true:
 
-- it belongs to the current SSO sub-user result set from `--mine`;
+- it belongs to the current IAM sub-user result set from `--mine` (SSO or verified, identity-bound BytePlus AK/SK);
 - it is bound to the exact target model and version;
 - its status is available for inference, such as `Running`.
 

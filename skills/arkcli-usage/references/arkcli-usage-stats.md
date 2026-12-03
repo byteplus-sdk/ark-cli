@@ -75,7 +75,7 @@ arkcli usage stats --start <YYYY-MM-DD> --apikey-suffix d9bcce38dab0
 ### `--mine` behavior
 
 **BytePlus:**
-- **Requires SSO sub-user login**: root accounts and AK/SK logins are rejected, with guidance to run `arkcli auth login` again.
+- **Requires a verified IAM sub-user**: SSO and complete, identity-bound BytePlus AK/SK logins are supported. Root accounts, API-key-only state, and missing/mismatched identity bindings are rejected. Recover the selected method; never switch to SSO or remove `--mine` automatically.
 - **Mutual exclusion rules**: `--mine --mine-by=endpoint` conflicts with `--endpoint`; `--mine --mine-by=apikey` conflicts with `--apikey` / `--apikey-suffix`.
   - **`--mine-by=endpoint`**: uses the `sys:ark:createdBy` tag to retrieve all Endpoints created by me and query them together (`--page-all` forced).
   - If `data_count=0` (the Endpoints have no invocation records, or the user mainly invokes models directly through API Keys), immediately retry with `--mine --mine-by=apikey`.

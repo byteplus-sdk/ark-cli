@@ -180,7 +180,7 @@ Platform rules:
 
 - `--endpoint` is required;
 - `--model` is invalid;
-- the current identity must be an SSO sub-user (root accounts skip the
+- the current identity must be an IAM sub-user from SSO or complete, identity-bound BytePlus AK/SK login (root accounts skip the
   ownership filter and see all eligible Endpoints in the project);
 - the Endpoint must be owned by that current sub-user;
 - the Endpoint must be Running;
@@ -307,3 +307,15 @@ After a successful write, report:
   wizard.
 
 Never print full API keys, tokens, or other credentials.
+
+## Claude Code Desktop
+
+Use `helper configure claude-code --claude-profile desktop` to write native configuration; use `--claude-profile all` to configure CLI and Desktop together. Reset requires an explicit `--claude-profile cli|desktop|all`. See [Desktop configuration](claude-code-desktop.md) for the full model list, native configuration, coexistence with the CLI, and reset semantics.
+
+## Configuration ownership
+
+Claude CLI and Codex require an ArkCLI write record and matching current connection, not merely an existing file, URL, key or reserved provider name. Codex stores `managed_by=arkcli`, a connection SHA-256 and before/applied snapshots beside the selected config as `.arkcli.json`. It verifies the selected provider, model, provider parameters and catalog path. Global and named profiles are independent. Older unmarked configurations remain usable but are not adopted until an explicit configure. Unrelated preferences do not invalidate detection; changed connection fields do. MCP installation alone is not model configuration.
+
+Codex reset compares before/applied/current values, restores still-managed fields and preserves later user edits and other scopes. It leaves a credential-free cleared receipt so repeated reset cannot delete preserved edits through legacy cleanup. Explicit reset of older unmarked configurations retains its existing migration rules. Active receipts contain credentials for restoration and use mode `0600`; never upload or print them. Local markers and hashes describe management provenance, not cryptographic authenticity or authorization. Desktop preparation is still separate from activation.
+
+Desktop native ownership regression: configure -> selected entry and deploymentMode=3p -> configured; URL/key/model/selection drift -> no ownership match; reset preserves later edits and other clients, restores the previous selection, and is repeatable. Invalid metadata must roll back all writes.

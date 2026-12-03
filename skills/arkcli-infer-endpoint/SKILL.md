@@ -39,8 +39,8 @@ When the user says **"my inference endpoints / endpoints I created / how many en
 arkcli infer endpoint list --mine --page-all --page-size 100 --format json
 ```
 
-The server filters by the `sys:ark:createdBy` tag and returns only endpoints created by the current SSO sub-user.
-This requires an SSO sub-user login. Root accounts / AK-SK logins fail directly, and you should guide the user to log in again.
+The server filters by the `sys:ark:createdBy` tag and returns only endpoints created by the current IAM sub-user.
+SSO and complete, identity-bound BytePlus AK/SK logins are supported. Root accounts and unverified/unbound identities fail directly; never drop `--mine` or switch login methods as a fallback.
 For detailed behavior, see [`references/arkcli-infer-endpoint-list.md`](references/arkcli-infer-endpoint-list.md).
 
 ## Boundary between `infer endpoint create` and `+deploy`
@@ -64,7 +64,7 @@ For detailed behavior, see [`references/arkcli-infer-endpoint-list.md`](referenc
 | `arkcli infer endpoint capability get` | Query supported deployment forms for a foundation model or custom model. |
 | `arkcli infer endpoint create` | Create an inference endpoint (raw CRUD, no deployment workflow guardrails). For the default intent of creating a new endpoint, use `+deploy`; this command is only for scripting / raw CRUD scenarios without guardrails. |
 | `arkcli infer endpoint get <endpoint-id>` | Get inference endpoint details. |
-| `arkcli infer endpoint list [--mine]` | List inference endpoints. When the user says **"mine / my own / created by me / how many I have"**, you MUST add `--mine` (SSO sub-user filtering). |
+| `arkcli infer endpoint list [--mine]` | List inference endpoints. When the user says **"mine / my own / created by me / how many I have"**, you MUST add `--mine` (IAM sub-user filtering via SSO or verified AK/SK). |
 | `arkcli infer endpoint start <endpoint-id>` | Start an inference endpoint. |
 | `arkcli infer endpoint stop <endpoint-id>` | Stop an inference endpoint. |
 | `arkcli infer endpoint delete <endpoint-id>` | Delete an inference endpoint (**irreversible**; requires secondary confirmation. In non-interactive environments, `ARKCLI_ALLOW_HEADLESS_DELETE=1` is required; `--yes` does not authorize deletion). |

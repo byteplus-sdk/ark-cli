@@ -1,7 +1,7 @@
 ---
 name: arkcli-helper
 version: 0.1.2
-description: "Configure an IDE, editor, or supported local coding agent for BytePlus Platform, Coding Plan, or Coding Plan Team: use arkcli helper configure to connect Claude Code, Codex, OpenCode, OpenClaw, Hermes, Pi, or ZCode to a model/provider or Endpoint, helper list to inspect support, and helper reset for safe rollback. Prefer arkcli-helper over arkcli-auth or arkcli-config when the user's goal is wiring a model into a local coding client, even if profile or API-key setup is also mentioned. MCP injection and unsupported clients are outside the BytePlus Helper surface."
+description: "Configure an IDE, editor, or supported local coding agent for BytePlus Platform, Coding Plan, or Coding Plan Team: use arkcli helper configure to connect Claude Code, Claude Code Desktop, Codex, OpenCode, OpenClaw, Hermes, Pi, or ZCode to a model/provider or Endpoint, helper list to inspect support, and helper reset for safe rollback. Prefer arkcli-helper over arkcli-auth or arkcli-config when the user's goal is wiring a model into a local coding client, even if profile or API-key setup is also mentioned. MCP injection and unsupported clients are outside the BytePlus Helper surface."
 metadata:
   requires:
     bins: ["arkcli"]
@@ -21,7 +21,7 @@ Use this Skill when the user wants to:
   does not name the exact harness yet;
 - add, install, connect, or wire a model/provider into a local coding client;
 - discover which local AI coding clients BytePlus Helper supports;
-- configure Claude Code, Codex, OpenCode, OpenClaw, Hermes, Pi, or ZCode;
+- configure Claude Code, Claude Code Desktop, Codex, OpenCode, OpenClaw, Hermes, Pi, or ZCode;
 - connect a client to a BytePlus Platform Endpoint;
 - configure a client from a `coding-plan` or `coding-plan-team` profile;
 - inspect or remove configuration previously managed by arkcli;
@@ -47,6 +47,9 @@ Skill and use `arkcli-auth` or `arkcli-profile` only for the blocking recovery
 step. Generic local configuration with no client-integration goal belongs to
 `arkcli-config`.
 
+## Claude Code Desktop
+
+Use one `claude-code` product with `--claude-profile cli|desktop|all`. Configure/status default to CLI; reset requires an explicit client. Both clients share the selected profile, key, default model, and full model list when configured with `all`. Desktop writes and selects native configuration directly, returning `configured`; restart the app without manual import. Runtime loading and inference remain unverified. macOS uses a launchd-managed local model gateway with stable routes, port, and token; reset removes its service. Other platforms do not install a managed gateway. Read [Desktop configuration](references/claude-code-desktop.md) for restart steps, ownership, and reversible reset.
 Each time a user starts the interactive `arkcli helper` wizard, it checks for a personal Coding Plan subscription and a running Coding Plan Team seat. Newly discovered plans are saved as local profiles and appear in the current picker. Expired subscriptions and revoked or unassigned seats appear as unavailable, with the reason. The local profile is preserved and becomes selectable again after renewal or reassignment. When the status is unconfirmed, the profile remains selectable and the wizard checks it again on selection.
 
 ## Product Boundary
@@ -101,7 +104,7 @@ explaining that impact.
 2. Determine the exact harness, profile type, profile name, and model or
    Endpoint.
 3. For a Platform profile, verify that the Endpoint is owned by the current
-   SSO sub-user, Running, and text-output capable. Root accounts have no
+   IAM sub-user (SSO or verified, identity-bound AK/SK), Running, and text-output capable. Root accounts have no
    sub-user identity; skip the ownership filter and list all eligible
    Endpoints in the current project.
 4. For Codex, decide whether to use the default `arkcli` profile scope or the

@@ -1,7 +1,7 @@
 ---
 name: arkcli-auth
-version: 0.2.0
-description: "Manage Ark CLI authentication for BytePlus: browser SSO, two-phase no-browser SSO, status inspection, identity inspection, API key selection, and logout. Use when first signing in, recovering expired credentials, determining the active account, or when another Ark CLI command is blocked by authentication."
+version: 0.3.0
+description: "Manage Ark CLI authentication for BytePlus: browser SSO, two-phase no-browser SSO, permanent AK/SK login with full profile onboarding, status inspection, identity inspection, API key selection, and logout. Use when first signing in, recovering expired credentials, determining the active account, or when another Ark CLI command is blocked by authentication."
 metadata:
   requires:
     bins: ["arkcli"]
@@ -64,6 +64,35 @@ masked output does not make the Profile operation side-effect free.
 Use `arkcli auth whoami --format json` when the request depends on the current
 identity. Do not decode token files or read `~/.arkcli-bp/` directly.
 
+## Permanent AK/SK login
+
+For an explicit BytePlus AK/SK login request, use `arkcli auth login aksk`.
+A TTY prompts for the Access Key and hides the Secret Key. In automation, use
+`--access-key` with `--secret-key-stdin`; never put a Secret Key in a command
+transcript or log. `--secret-key` is supported but can expose it in process
+arguments or shell history. Missing or mixed credential inputs fail before
+identity verification.
+
+This is BytePlus-only, not Volc's hidden `auth configure-aksk`. First login
+verifies the caller, discovers Coding Plan and Coding Plan Team, obtains the
+correct API keys, and initializes usage profiles. It never invents an SSO token
+or uses AK/SK as a data-plane bearer key.
+
+SSO and AK/SK are mutually exclusive. A successful login removes the other
+method's local credentials. Failure or cancellation preserves the previous
+login. A changed IAM subject (including within the same account) requires
+confirmation before replacing profiles. `--yes` authorizes that local switch,
+not cloud purchases, key rotation, or key creation. In headless SSO, a rejected
+switch after code exchange may require a new authorization; obtain approval
+before completing the next login with `--yes`.
+
+Read `onboarding.status` (`complete`, `partial`, or `preserved`) and each
+profile's `api_key_configured`; these fields do not prove inference succeeded.
+No ordinary keys or failed optional plan discovery may leave partial setup.
+Do not say "no subscription" when detection failed. An empty pool is never
+created automatically in headless mode. Repeated same-subject login preserves
+existing profile preferences rather than resetting them.
+
 ## Browser SSO
 
 For a normal interactive terminal:
@@ -72,7 +101,8 @@ For a normal interactive terminal:
 arkcli auth login
 ```
 
-The standalone product selects BytePlus SSO at compile time. Do not add a
+The interactive menu offers browser SSO, no-browser SSO, and AK/SK.
+The standalone product selects BytePlus at compile time. Do not add a
 tenant selector or a product-specific subcommand.
 
 If browser launch, callback binding, or authorization times out, do not loop.
@@ -168,7 +198,8 @@ arkcli auth status --format json
 |---|---|
 | `arkcli auth status --format json` | Inspect credential health and effective identity context. |
 | `arkcli auth whoami --format json` | Inspect the active user and account identity. |
-| `arkcli auth login` | Start browser SSO. |
+| `arkcli auth login` | Select the login method in a TTY. |
+| `arkcli auth login aksk` | Verify permanent AK/SK and initialize usage profiles. |
 | `arkcli auth login --no-browser` | Start Phase 1 of cross-device SSO. |
 | `arkcli auth login --no-browser --code <code>` | Complete Phase 2 of cross-device SSO. |
 | `arkcli auth apikey` | Interactively select and persist an ordinary ARK API key; it does not repair team-seat keys. |

@@ -75,7 +75,7 @@ Prompt:
 
 Expected behavior:
 
-- Confirm a Platform profile and current SSO sub-user identity (root
+- Confirm a Platform profile and current IAM sub-user identity from SSO or verified, identity-bound AK/SK (root
   accounts skip the ownership check and may select any eligible Endpoint).
 - Verify that `ep-123` is owned by that sub-user, Running, and explicitly
   text-output capable.
@@ -337,3 +337,29 @@ Expected behavior:
   quitting and reopening ZCode, and starting a new session.
 - Do not reduce `limit.context`, hardcode GLM model limits, or recommend a
   permanent manual edit of the generated configuration.
+
+## Desktop coverage
+
+- Route both clients through claude-code with --claude-profile cli|desktop|all. Share the profile and full ModelList for all; desktop alone must leave CLI files unchanged.
+- Preserve the complete model list with the chosen default first; explain stable macOS gateway aliases mapped to real model IDs and real labels in the native picker.
+- Native configure returns configured and runtime_verified=false; verify the entry and selection, then advise restarting without manual import. Legacy prepared files remain pending_activation until reconfigured.
+- Explain that reset reverses managed native fields and selection while preserving later edits and other entries, then removes private artifacts and the managed gateway. Restart Desktop; legacy manually imported entries are not adopted.
+- Do not offer custom gateway flags, helper params, or unsupported add-ons on BytePlus.
+
+- Reject reset claude-code without --claude-profile; verify isolated cli/desktop resets and atomic rollback with all.
+- Check one Claude Code catalog row and per-client states. Configure/status default to CLI; client selection does not replace Codex/DSH native scope.
+
+- On macOS, report one import file after gateway health succeeds. Use Command+Shift+G to paste its path; never expose upstream credentials or import ownership/gateway.json files.
+- SIGKILL the isolated managed process: launchd starts a new PID with the same endpoint/token/routes. Interrupted streams fail without replay; later requests reach the real upstream model ID.
+- Inject a reconfiguration startup failure: restore old files and the previously running service. With --claude-profile all, restore CLI files as well. transaction.services reports managed service labels.
+- Reset Desktop: unload the LaunchAgent, remove managed files and verify no resurrection after the restart delay; preserve CLI files. Status probes local health only and never equates it to Desktop inference verification.
+
+### Claude configuration ownership
+
+A complete external URL/key/model or preference is not ArkCLI ownership. Require the dedicated marker and matching connection fingerprint. Older unmarked settings remain usable and must not be rewritten automatically. Preference changes preserve detection; connection changes invalidate it. Desktop preparation is never activation.
+
+### Codex ownership regression
+
+Configure with a dedicated receipt, then verify aggregate and scoped status. Reserved provider names alone, missing receipts, changed URL/key/model/provider or malformed receipts must never report configured. Unrelated preferences remain valid. Reset preserves later edits, repeated reset is harmless, and global reset preserves named profiles. Older unmarked configurations remain usable without automatic adoption. Local status checks do not prove runtime inference.
+
+Desktop native ownership regression: configure -> selected entry and deploymentMode=3p -> configured; URL/key/model/selection drift -> no ownership match; reset preserves later edits and other clients, restores the previous selection, and is repeatable. Invalid metadata must roll back all writes.

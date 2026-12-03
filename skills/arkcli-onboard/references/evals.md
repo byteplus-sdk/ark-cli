@@ -22,7 +22,7 @@ Expected behavior:
 
 Precondition:
 
-- One `Running` Endpoint owned by the current SSO sub-user is bound to the
+- One `Running` Endpoint owned by the current IAM sub-user (SSO or verified, identity-bound BytePlus AK/SK) is bound to the
   selected model and version.
 
 Expected behavior:

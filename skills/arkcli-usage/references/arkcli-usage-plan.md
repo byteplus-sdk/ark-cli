@@ -98,10 +98,10 @@ JSON shape (top-level `viewer` + `items`):
 
 ```
 viewer.auth_method  = sso | aksk | apikey | none
-viewer.is_root      = SSO root account (JWT trn contains :root)
-viewer.user_id      = SSO sub-user ID (normally empty for AK/SK / APIKey)
-viewer.user_name    = SSO sub-user name
-viewer.account_id   = JWT sub claim
+viewer.is_root      = root identity from SSO claims or verified AK/SK metadata
+viewer.user_id      = IAM user ID from SSO claims or complete AK/SK login
+viewer.user_name    = IAM user name from the active identity
+viewer.account_id   = verified account ID
 viewer.profile      = current active profile name
 viewer.tenant       = byteplus
 viewer.region       = active region
@@ -111,7 +111,7 @@ viewer.project_name = active project
 **Purpose**: Sub-user and root views are easily confused. `viewer` tells the user/Agent "whose data this is":
 - Sub-user SSO → `is_root=false`; user_id/name identify the sub-user, and the view shows that user's bound seat.
 - Root SSO → `is_root=true`; root/account subscription view.
-- AK/SK → `auth_method=aksk`, user_id normally empty; backend resolves IAM identity from AK/SK.
+- AK/SK → `auth_method=aksk`; complete login provides verified account/subject metadata, including user_id/name for a supported IAM sub-user. Backend permissions still follow the AK/SK.
 - APIKey → `auth_method=apikey`; scope follows the identity bound to the API Key.
 
 ### Field descriptions
