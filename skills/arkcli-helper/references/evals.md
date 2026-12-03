@@ -373,3 +373,10 @@ A complete external URL/key/model or preference is not ArkCLI ownership. Require
 Configure with a dedicated receipt, then verify aggregate and scoped status. Reserved provider names alone, missing receipts, changed URL/key/model/provider or malformed receipts must never report configured. Unrelated preferences remain valid. Reset preserves later edits, repeated reset is harmless, and global reset preserves named profiles. Older unmarked configurations remain usable without automatic adoption. Local status checks do not prove runtime inference.
 
 Desktop native ownership regression: configure -> selected entry and deploymentMode=3p -> configured; URL/key/model/selection drift -> no ownership match; reset preserves later edits and other clients, restores the previous selection, and is repeatable. Invalid metadata must roll back all writes.
+
+### Platform model domain eligibility
+
+- Keep `Domains=["LLM"]` even with a 3D creation use-case tag; keep `Domains=["Router"]`.
+- `FilterDomains`, `FilterTaskTypes`, `TaskTypes`, and `CustomizedTags` cannot admit or veto models.
+- Reject missing domains, `Audio`, `ComputerVision`, `Embedding`, lowercase and padded values. Do not substitute CardView version-level `VLM` for raw foundation-model domains.
+- Preserve Running, ownership and content-generation checks. Eligibility is not proof of a successful inference call.

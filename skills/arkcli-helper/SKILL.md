@@ -107,7 +107,11 @@ explaining that impact.
 2. Determine the exact harness, profile type, profile name, and model or
    Endpoint.
 3. For a Platform profile, verify that the Endpoint is owned by the current
-   IAM sub-user (SSO or verified, identity-bound AK/SK), Running, and text-output capable. Root accounts have no
+   IAM sub-user (SSO or verified, identity-bound AK/SK), Running, and bound to
+   a foundation model whose raw `FoundationModelTag.Domains` contains exactly
+   `LLM` or `Router`. Multimodal text-output models use `LLM` in this taxonomy.
+   `FilterDomains`, `FilterTaskTypes`, `TaskTypes`, and `CustomizedTags` do not
+   affect eligibility; missing or unmatched domains are rejected. Root accounts have no
    sub-user identity; skip the ownership filter and list all eligible
    Endpoints in the current project.
 4. For Codex, decide whether to use the default `arkcli` profile scope or the

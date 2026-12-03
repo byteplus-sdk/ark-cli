@@ -1,7 +1,7 @@
 ---
 name: arkcli-docs
 version: 2.0.0
-description: Read and summarize BytePlus Ark official docs. Use for docs URLs, /docs/ paths, linked pages, official guidance, API contracts, required fields or failed official-page reads. Not for resource operations, API calls, CLI help or general knowledge.
+description: Read BytePlus Ark official docs for model integration and Managed Agents concepts, API semantics, files, artifacts, sandbox limits, Fork and error codes, even without an explicit docs request. Not for account operations, live diagnosis or CLI help.
 metadata:
   requires:
     bins: ["arkcli"]
@@ -54,6 +54,47 @@ Choose the entry point from the request:
 Read supplied official docs URLs directly, including requests to summarize a
 link or check a section. A WebFetch failure does not establish that the body
 is unavailable; `docs get` can read the same URL through its public documentation pipeline.
+
+## Managed Agents query rules
+
+Use Docs for MA product questions such as creating Sessions, mounting files, downloading
+artifacts, sandbox limits and Fork semantics, even without the word "official".
+MA means Managed Agents; unrelated subscription plans, Responses, general model Files and Agent
+frameworks are not interchangeable. Reuse complete body evidence already available.
+Do not list account resources, create Sessions or send tasks just to explain concepts.
+
+1. Read a supplied official URL or `/docs/` path directly. Otherwise retain the object
+   and action and add `Managed Agents` context to the search, for example
+   `Managed Agents Session creation`, `Managed Agents upload mount files`,
+   `Managed Agents artifacts download`, `Managed Agents sandbox limits`, or
+   `Managed Agents Session Fork`. Preserve literal error codes; remove credentials,
+   signed URLs and account resource IDs that do not aid retrieval.
+2. Check title, breadcrumbs and body for MA scope. Prefer the Managed Agents category;
+   missing breadcrumbs require body verification. A high score or the word "Agent"
+   cannot establish product relevance. There is no `--domain ma` or `--category` flag.
+3. On public search failure or zero hits, follow the original-query catalog fallback
+   from `hint` / `next_action`. If substring matching a long question is still empty,
+   use `docs list --query "Managed Agents" --limit 20`, then select real entries.
+   Preserve query, snapshot and next_offset on catalog pages; disclose partial coverage.
+   Do not retry search with different words after `InvalidActionOrVersion`.
+   MCP still uses plain list without query/snapshot; do not change backends.
+4. Read relevant body sections, parent prerequisites and warnings before answering.
+   Continue only from returned state; cite the title and `url` of the actual body read,
+   preserving anchors. Snippets locate documents; unreadable bodies are evidence gaps.
+   Missing documentation does not prove lack of support.
+5. Verify required fields, defaults and nesting from read body or `docs apis list/spec`.
+   If no MA schema is listed, report that gap; do not derive a contract from SDK examples
+   or adjacent services. Do not apply cloud sandbox rules to self-hosted environments.
+   Distinguish Session Fork from copying an Agent, and artifacts from a full workspace.
+   MA Skill/help determines whether a CLI download command exists.
+6. Error-code meaning can use Docs. A specific failed/stuck Session belongs to
+   [`arkcli-agent`](../arkcli-agent/SKILL.md) for read-only Session/events diagnostics,
+   preserving error and RequestId. Documentation does not establish current permissions
+   or the incident's root cause. Return actual create, mount, Fork or download requests
+   to MA and continue within the user's authorization.
+
+Use the current product's sources. Do not change hosts, target or profile to import another
+product's capability claims. See [MA acceptance cases](references/evals.md#managed-agents-query-acceptance).
 
 ## Check before answering
 

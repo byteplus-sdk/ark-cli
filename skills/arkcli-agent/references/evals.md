@@ -176,3 +176,10 @@ Expected behavior:
 - Treat normal thread idle/end_turn plus session idle/end_turn as success. A compacted event confirms actual compaction when present; its absence must not fail the command or be reported as confirmed history compaction.
 - Return nonzero for failure/termination or timeout, and never treat send acceptance alone as completion.
 - REPL `/compact <instructions>` retains its arguments; `/clear` remains unchanged.
+
+## Artifact download regression
+
+- Use artifacts list --page-all and actual file IDs for session outputs; do not use the default user_data purpose.
+- Require new destinations; incomplete pagination is not a complete export. Failed exports have no completion manifest; never overwrite files.
+- download/export --dry-run perform no network or writes and retain unresolved values; list does not support --dry-run.
+- Registered artifacts are not the entire sandbox. Metadata or signed URLs are not downloaded deliverables.

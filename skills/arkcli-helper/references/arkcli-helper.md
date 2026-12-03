@@ -191,7 +191,8 @@ Platform rules:
   ownership filter and see all eligible Endpoints in the project);
 - the Endpoint must be owned by that current sub-user;
 - the Endpoint must be Running;
-- the Endpoint must explicitly support text output.
+- the bound foundation model must have an exact `LLM` or `Router` entry in its raw `FoundationModelTag.Domains`; missing or unmatched domains are rejected.
+- `FilterDomains`, `FilterTaskTypes`, `TaskTypes`, and `CustomizedTags` do not admit or exclude models. Multimodal text-output models use `LLM` in this taxonomy.
 
 Text-output multimodal Endpoints are allowed. Image-only, video-only, 3D,
 audio-only, embedding-only, and unknown-output Endpoints are excluded.

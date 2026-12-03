@@ -1,5 +1,23 @@
 # Session and Files
 
+### Artifact download and workspace delivery
+
+Final deliverables belong in `/mnt/session/outputs/`; `/workspace` is a working directory. Registered outputs use Files `purpose=agent`, not the default `user_data` of `file list`.
+
+```bash
+arkcli agent session artifacts list <session-id> --page-all --format json
+arkcli agent file download <file-id> --output ./report.pdf --format json
+arkcli agent session artifacts export <session-id> --output ./session-artifacts --page-limit 100 --format json
+```
+
+- Listing uses `GET /files?scope_id=<session-id>&purpose=agent`, defaults to one page of 100, and follows `last_id` with `--page-all` (default budget 10 pages). `--after` resumes within the same session. Only `listing_complete=true` means traversal from the first page finished; active sessions may produce more files later.
+- Locate files by returned `id`, `filename`, and `description` when available. Resolve duplicate names by ID rather than choosing the first. Mounted files use the session copy ID from `resources get --mount-path/--file-id`. Distinguish truncated listings, pending registration, expiry/deletion, and files still in `/workspace`.
+- Download fetches fresh metadata with `X-Ark-PreSignedURL-ExpiresAfter: 86400`, then downloads `download_url` over HTTPS without the API key. It renews the link once on 401/403 and rejects changed identity, size, or filename. Missing URLs fail explicitly; never guess a content route or TOS URL.
+- `--output` is required, its parent must exist, and existing files/directories are never overwritten. Downloads verify metadata bytes and return a local SHA256, not a server-certified checksum. Each file is limited to 1 GiB. Failed temporary downloads are removed.
+- Export automatically traverses all pages and fails before downloading if the page budget is insufficient. Numbered folders preserve duplicate basenames and prevent remote path traversal. `manifest.json` records IDs, original filenames, relative paths, sizes, and local SHA256 values without signed URLs. Failed exports keep completed files but no completion manifest; retry into a new directory. An empty listing produces an empty manifest, not proof of an empty workspace.
+- Download and export support leaf-local `--dry-run` with no network or writes. Lists, URLs, sizes and destination availability remain unresolved. The read-only artifact list does not support `--dry-run`.
+- Deliver actual local files after checking successful output and the manifest. Identify the CLI host when it is remote; neither sandbox paths nor expiring signed links are local deliverables.
+
 `session resources list/get/add` are data-plane commands and accept explicit `--api-key` / `--base-url`. An explicit URL requires an explicit key and must target the MA data plane, not the BYOK model's BaseUrl. With only an explicit key, use the standard MA endpoint for the current product, Region and environment, not a plan route. Control-plane authentication for `session create/get` is unchanged.
 
 ## Env / Session
