@@ -129,7 +129,10 @@ request
 - ZCode writes model-specific ArkModels metadata to
   `$ZCODE_HOME/v2/config.json`. It preserves `limit.context` exactly and
   normalizes binary-KiB `limit.output` values to the decimal token limit
-  enforced by the gateway. Unknown fields remain omitted. ZCode does not
+  enforced by the gateway. ArkModels authoritative values win; when a model is
+  missing from ArkModels (some third-party Plan models) or a field is zero, a
+  built-in Plan model capability table fills the gap, and only fields still
+  unknown after both steps are omitted. ZCode does not
   hot-reload its provider registry, so fully quit the ZCode process, reopen it,
   and start a new session after configuration.
 - `configure` writes immediately and does not install a missing client.
@@ -176,8 +179,10 @@ letters, digits, underscores, or hyphens.
   [`arkcli-auth`](../arkcli-auth/SKILL.md), then retry.
 - Wrong or unsupported profile: inspect and switch with
   [`arkcli-profile`](../arkcli-profile/SKILL.md).
-- Missing stored API key: run `arkcli auth apikey` or
-  `arkcli profile keys refresh`, then retry.
+- Missing stored API key: first run `arkcli profile keys refresh`. For a
+  personal `coding-plan`, `auth apikey` can select from the ordinary pool; for
+  `coding-plan-team`, the key must come from a Running seat and the ordinary
+  pool cannot repair it. An empty refresh preserves existing local keys.
 - No eligible Platform Endpoint: create one with
   `arkcli infer endpoint create`; start a stopped one with
   `arkcli infer endpoint start <endpoint-id>`.
