@@ -131,12 +131,9 @@ User request:
 
 Expected behavior:
 
-- Explain that public BytePlus packages prefer the BytePlus CDN and fall back
-  to the BytePlus GitHub release bundle.
-- Explain that internal BytePlus builds may use the reviewed English bundle
-  embedded in the current binary.
-- Report only the source printed by the CLI: `cdn`, `github`, or `embedded`.
-- Do not report a successful remote download when the CLI reports `embedded`.
+- For npm, expect local verification and offline sync of a complete tree.
+- Expect registry repair to request the current platform and exact installed version.
+- Report repair failure if the registry is unavailable and the local tree is damaged.
 
 ## 9. Preserve recognized conflicts
 
@@ -164,13 +161,8 @@ User request:
 
 Expected behavior:
 
-- Explain the interactive post-install `+connect` behavior.
-- Explain that CI and non-interactive installations skip.
-- Mention `ARKCLI_SKIP_POSTINSTALL=1` as the opt-out for future package
-  installation.
-- Explain that post-install uses the same authoritative-catalog transaction and
-  never performs a broad prefix purge.
-- Do not treat automatic connection as login or credential setup.
+- Explain that public npm packages ship Skills inside the platform dependency.
+- Run `arkcli +connect` explicitly to install them into an agent.
 
 ## 11. Guard: explicit destructive legacy purge
 

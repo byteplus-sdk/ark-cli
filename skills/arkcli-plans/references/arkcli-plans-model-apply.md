@@ -15,7 +15,7 @@ arkcli plans model-apply --plan coding-plan
 
 # Non-interactive / agent: --model is required (model id, output name, or "auto")
 arkcli plans model-apply --plan coding-plan --model auto
-arkcli plans model-apply --plan coding-plan-team --model doubao-seed-code-251028
+arkcli plans model-apply --plan coding-plan-team --model dola-seed-2.0-code
 ```
 
 ## Parameters
@@ -30,7 +30,7 @@ arkcli plans model-apply --plan coding-plan-team --model doubao-seed-code-251028
 ```json
 {
   "plan": "coding-plan",
-  "previous_selected_model_id": "doubao-seed-code-251028",
+  "previous_selected_model_id": "dola-seed-2.0-code",
   "applied": {
     "model_id": "auto",
     "output_name": "auto"

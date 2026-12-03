@@ -1,7 +1,7 @@
 ---
 name: arkcli-docs
 version: 2.0.0
-description: Read BytePlus Ark official docs for model integration and Managed Agents concepts, API semantics, files, artifacts, sandbox limits, Fork and error codes, even without an explicit docs request. Not for account operations, live diagnosis or CLI help.
+description: Read BytePlus ModelArk official docs for model integration and Managed Agents concepts, API semantics, files, artifacts, sandbox limits, Fork and error codes, even without an explicit docs request. Not for account operations, live diagnosis or CLI help.
 metadata:
   requires:
     bins: ["arkcli"]

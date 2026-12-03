@@ -37,13 +37,10 @@ aliases and functions remain under user control. Plain `npm install -g ...`
 retains its installation behavior; the complete command above handles
 activation in the calling terminal after mixed installations.
 
-To skip Skills downloads and automatic installation for this npm install:
-
-```shell
-ARKCLI_SKIP_SKILLS=1 npm install -g @byteplus/ark-cli@latest
-```
-
-The same environment variable works across all products and internal/public npm packages. Only the exact value `1` enables it; all other values preserve the default behavior. CLI binary download, verification, installation, and initialization still run. Skills already included in the npm package remain part of that package. The setting is not persisted and does not remove existing Skills; you can still run `arkcli +connect` manually later. Do not substitute `ARKCLI_SKIP_POSTINSTALL=1`, which skips the entire hook, including binary downloads.
+The public npm install includes the CLI binary and English Skills for your platform.
+Run `arkcli +connect` when you want to sync those Skills to an agent. With
+`--refresh`, the CLI verifies the local files and repairs missing or damaged
+Skills from the exact installed platform package version on npm.
 
 After installing the CLI, authenticate and install the bundled Skills into the supported local agents:
 

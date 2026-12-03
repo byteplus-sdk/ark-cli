@@ -1,5 +1,7 @@
 # +gen
 
+Existing flags, model parameter catalogs, and task command output remain compatible. Use `--param key=value` only for new fields; preview them with `--dry-run`. Use dedicated flags for model and stream. Refresh the local schema with `arkcli gen describe --refresh`, not a trial generation. If polling fails after submission, use `gen get` with the task ID rather than submitting again.
+
 > **Prerequisite:** Read [`../arkcli-shared/SKILL.md`](../../arkcli-shared/SKILL.md) first to learn about authentication, global parameters, and security rules.
 
 Execution-layer documentation for image/video generation (`+gen` full parameters).**This is step 3 of the three-step workflow**. For the complete workflow (① `resources list` to check profile models → ② `models get` to check supported_params → ③ `+gen` to generate), see [`../SKILL.md`](../SKILL.md).
@@ -151,13 +153,13 @@ arkcli +gen --model ep-20260416234150-zsd4v --modality video "A Shiba Inu is run
 | `--camera-fixed` | No| bool | Video tasks: fix the virtual camera. |
 | `--return-last-frame` | No| bool | Video tasks: return the last-frame URL (for continuation generation). |
 | `--draft` | No| bool | Video task draft mode: faster / cheaper / lower quality. |
-| `--priority` | No| int | Video task scheduling priority 0-9. A higher value means higher priority.**Constrained by supported_params** — check whether the model supports it and the range in step 2 first (tested: seedance-2.0 / 2.0-fast support `[0,9]`). If the model does not support it, passing it will be rejected by validation. |
+| `--priority` | No| int | Video task scheduling priority 0-9. A higher value means higher priority.**Constrained by supported_params** — check whether the model supports it and the range in step 2 first (tested: dreamina-seedance-2-0 / 2-0-fast support `[0,9]`). If the model does not support it, passing it will be rejected by validation. |
 | `--service-tier` | No| string | Video tasks: service tier. |
 | `--safety-id` | No| string | Video tasks: safety identifier passed in by the caller. |
 | `--execution-expires-after` | No| int | Video task server-side TTL (seconds). |
 | `--callback-url` | No| string | Video tasks: the server POSTs notifications to this URL for lifecycle events (created/running/succeeded/failed). |
 | `--wait` | No| bool | **Video tasks**: block until the task completes, **but not indefinitely** — once it passes `--timeout` (default 10m) it gives up and returns the still-running task id.**Default is false** — submission immediately returns a `task_id` for asynchronous polling (default behavior since 2.0; older versions waited synchronously by default). Giving up ≠ failing: the task keeps rendering server-side, so keep polling with `gen get <task-id>` and **do not re-run `+gen`** (that creates a second billed task). |
-| `--timeout` | No| duration | Video tasks: how long `--wait` blocks at most; accepts Go durations such as `20m` / `1h`. Defaults to `10m`; ignored without `--wait`.**Raise it for long videos**: in measurement, nearly half of seedance-2.0 requests did not finish rendering within 10m — hitting the cap returns "the task is still running", not a finished artifact. |
+| `--timeout` | No| duration | Video tasks: how long `--wait` blocks at most; accepts Go durations such as `20m` / `1h`. Defaults to `10m`; ignored without `--wait`.**Raise it for long videos**: in measurement, nearly half of dreamina-seedance-2-0 requests did not finish rendering within 10m — hitting the cap returns "the task is still running", not a finished artifact. |
 | `--extra-body` | No| string (JSON object) | Video task forward-compatibility channel: pass a JSON object string. Its keys are merged into the top-level request body, so you can pass through newly added server-side parameters without upgrading arkcli. Example: `--extra-body '{"new_field":"value"}'` |
 | `--tools` | No| string (repeatable) | Tool switch. Currently supports `web_search`. |
 | `--save-to` | No| string | Local directory for saving generated artifacts. Default is `.` (current directory). Pass `--save-to=""` to explicitly disable auto-download. Download failures do not block the main process. |

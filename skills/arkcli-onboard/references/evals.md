@@ -7,7 +7,7 @@ verification behavior, and the write boundary.
 
 User request:
 
-> Help me integrate a BytePlus Ark text model into my backend. I have not
+> Help me integrate a BytePlus ModelArk text model into my backend. I have not
 > deployed anything yet.
 
 Expected behavior:

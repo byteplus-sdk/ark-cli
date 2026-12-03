@@ -1,7 +1,7 @@
 ---
 name: arkcli-agent
 version: 0.3.1
-description: "Create, inspect, update, debug, and interact with BytePlus Ark Managed Agents and their sessions, skills, files, and MCP integrations. Delegate MA concepts, API semantics and official guidance to arkcli-docs; use this Skill and help for CLI usage."
+description: "Create, inspect, update, debug, and interact with BytePlus ModelArk Managed Agents and their sessions, skills, files, and MCP integrations. Delegate MA concepts, API semantics and official guidance to arkcli-docs; use this Skill and help for CLI usage."
 metadata:
   requires:
     bins: ["arkcli"]

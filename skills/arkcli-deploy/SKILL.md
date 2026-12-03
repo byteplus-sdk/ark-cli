@@ -1,7 +1,7 @@
 ---
 name: arkcli-deploy
 version: 1.4.0
-description: "arkcli +deploy: The unified preferred entry point for creating inference endpoints (Endpoint) —— **when users say “create/new/create an endpoint” or “deploy/launch/deploy a model,” as long as the intent is to create a new endpoint, always use this first, and do not use create in arkcli-infer-endpoint**. Use this when the user needs to deploy a model as an online inference endpoint. Note: Use arkcli-infer-endpoint only when performing full lifecycle management such as get/list/start/stop/update on an **existing** endpoint; this skill is only responsible for one-click creation (CRUD beyond creation is not included here). "
+description: "arkcli +deploy: The unified preferred entry point for creating inference endpoints (Endpoint) — **when users say “create/new/create an endpoint” or “deploy/launch/deploy a model,” as long as the intent is to create a new endpoint, always use this first, and do not use create in arkcli-infer-endpoint**. Use this when the user needs to deploy a model as an online inference endpoint. Note: Use arkcli-infer-endpoint only when performing full lifecycle management such as get/list/start/stop/update on an **existing** endpoint; this skill is only responsible for one-click creation (CRUD beyond creation is not included here). "
 metadata:
   requires:
     bins: ["arkcli"]

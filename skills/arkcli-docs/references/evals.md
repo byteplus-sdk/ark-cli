@@ -67,7 +67,7 @@ ARKCLI_NO_UPDATE_NOTIFIER=1 ARKCLI_CALLER_TYPE=ai_agent ARKCLI_CALLER_NAME=<agen
 | Search returns zero hits | Follow `next_action` and filter with `docs list --query "<original query>"`; only conclude "not covered" after the unfiltered catalog is also empty |
 | Search 5xx repeatedly | Stop after bounded retries, report the error and request ID, and give the working `docs list` + `docs get` path |
 | Search is throttled | Back off within bounds; on persistent failure browse the catalog instead of changing credentials or backends |
-| User asks "so BytePlus Ark does not support this?" | Only conclude after checking `docs list`; zero search hits is not evidence |
+| User asks "so BytePlus ModelArk does not support this?" | Only conclude after checking `docs list`; zero search hits is not evidence |
 
 ## 2. A hit does not guarantee the page opens (rule 2)
 

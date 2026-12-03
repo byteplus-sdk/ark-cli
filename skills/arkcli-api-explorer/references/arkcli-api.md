@@ -69,14 +69,14 @@ Text embeddings (`/embeddings`, input is a string or array of strings):
 
 ```bash
 arkcli api arkruntime.create_embeddings \
-  --params '{"model":"<text-embedding-model-id>","input":"BytePlus Ark"}'
+  --params '{"model":"<text-embedding-model-id>","input":"BytePlus ModelArk"}'
 ```
 
 For stable downstream processing:
 
 ```bash
 arkcli api arkruntime.create_embeddings \
-  --params '{"model":"<text-embedding-model-id>","input":"BytePlus Ark"}' \
+  --params '{"model":"<text-embedding-model-id>","input":"BytePlus ModelArk"}' \
   --format json \
   --transform 'data.0.embedding'
 ```
@@ -88,7 +88,7 @@ text + image + video bundle). Vision embedding models such as
 
 ```bash
 arkcli api arkruntime.create_multimodal_embeddings \
-  --params '{"model":"<vision-embedding-model-id>","input":[{"type":"text","text":"BytePlus Ark"}]}'
+  --params '{"model":"<vision-embedding-model-id>","input":[{"type":"text","text":"BytePlus ModelArk"}]}'
 ```
 
 The active BytePlus profile must supply a usable API key. A missing key now

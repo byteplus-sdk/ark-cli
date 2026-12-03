@@ -21,7 +21,7 @@ arkcli infer endpoint list [flags]
 | Flag | Type | Description | Required |
 |------|------|-------------|----------|
 | `--format` | string | Output format: table \| json | No |
-| `--model` | string | Filter by model: a custom model ID (`cm-...`) or a foundation model name (`doubao-seedream-5-0-pro`, or the dotted DisplayName form `doubao-seedream-5.0-pro`) | No |
+| `--model` | string | Filter by model: a custom model ID (`cm-...`) or a foundation model name (`dola-seedream-5-0-pro`, or the dotted DisplayName form `dola-seedream-5.0-pro`) | No |
 | `--status` | string | Filter by endpoint status | No |
 | `--mine` | bool | List only endpoints created by the current IAM sub-user (SSO or verified, identity-bound AK/SK; server-side `sys:ark:createdBy` tag filtering) | No |
 | `--page-number` | int | Page number (>=1) | No |
@@ -39,8 +39,8 @@ arkcli infer endpoint list [flags]
 
 Normalization does exactly two things and **never rewrites characters**: an exact Name
 match, then a case-insensitive exact DisplayName match. DisplayName is not always the
-same shape as Name — for example the model `doubao-seedream-5-0` has DisplayName
-`Doubao-Seedream-5.0-lite` (the display name carries `lite`, the connector Name does
+same shape as Name — for example the model `dola-seedream-5-0` has DisplayName
+`Dola-Seedream-5.0-lite` (the display name carries `lite`, the connector Name does
 not), so replacing dots with hyphens would produce a name that does not exist.
 
 If the value is neither a `cm-` ID nor a match for any foundation model name, the
@@ -48,7 +48,7 @@ command **exits non-zero** with a hint instead of returning an empty list. Do no
 an empty result as "this account has no endpoint for that model".
 
 ```bash
-arkcli infer endpoint list --model doubao-seedream-5-0-pro --page-all --page-size 100 --format json
+arkcli infer endpoint list --model dola-seedream-5-0-pro --page-all --page-size 100 --format json
 ```
 
 ## Semantics of "my endpoints" (overrides shared default)
