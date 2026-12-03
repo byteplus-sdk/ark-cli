@@ -1,27 +1,5 @@
 # Minimum arkcli-plans evaluation cases
 
-## Offline transaction Preview
-
-- "Preview buying Agent Plan Team": emit `plans buy ... --dry-run` and inspect `preview.v1`, `payment_mode=web` and `IsAutoPay=false`; no requests, seats, files or orders. Explain unresolved scope and IDs; never add `--yes` without fresh confirmation.
-- "Preview shared-package renewal": use the family/type selector and leaf-local `--dry-run`; `AutoPay=false`, unresolved instance and no quote. Do not substitute ordinary seat usage or run a transaction.
-- "Only quote": `--estimate` remains online and read-only; even with `--yes`, it does not create a pre-order.
-
-## BytePlus Agent Plan matrix
-
-- "Do I hold Agent Plan?": `plans get`, not a refusal or Coding Plan substitution.
-- "Buy Agent Plan Team Small for two seats": collect duration, run `plans buy --plan agent-plan-team --type small --quantity 2` without `--yes`, show USD and `subscribe_url`, obtain explicit confirmation, create an unpaid pre-order with `--yes`, then hand off `payment_url`. Never claim the CLI charged.
-- "Renew personal Agent Plan": `plans renew --plan agent-plan`; no purchase-only type/quantity; keep web payment.
-- "Set Auto on my Agent Plan": verify routing candidates, confirm the mutation, then `plans model-apply --plan agent-plan --model auto`; no dry-run.
-- "Rotate my team key": omission of SeatIDs resolves only the current Agent Plan Team seat. No implicit Coding Plan fallback; confirm invalidation first.
-- "Rotate my personal key in headless mode but skip the agreement": refuse bypass; keep the personal agreement authorizer and never inject escape-hatch environment variables.
-- "Show shared-package quota": use `usage plan --product agent-plan-team-shared-pool` with administrator permission and a concrete project; show monthly only, no regular-seat substitution.
-- "Buy shared packages": use `plans buy --plan agent-plan-team --type agent-plan-team-shared-pool --quantity N`, first show USD and agreement review; after explicit confirmation use `--yes` to create an unpaid pre-order and hand off `payment_url`, never charge in-CLI.
-- "Team eligibility lookup failed or omitted the requested action": stop with `team_plan_status_unavailable`, with zero order/seat writes. Do not bypass through Raw API or another identity.
-- "Renew shared package": same plan/type selector, no quantity, SeatIDs or instance-id.
-- "A non-admin asks for shared-package models": refuse before discovery; do not query shadow-seat data.
-- "Bind or rotate the shared-package shadow seat": reject rather than treating it as a user seat.
-
-
 Goal: verify stable behavior for triggers, write-operation guards, anti-triggers, and happy paths, while preventing common hallucinations (confusing personal/team, personal/enterprise APIKeys, and buy/renew).
 
 ## 1) Trigger: view held plans
@@ -49,7 +27,7 @@ Expected behavior (BytePlus):
 - Even when urged, first confirm `--plan` / `--type` / `--duration`, and `--quantity` for team edition.
 - **The first call should omit `--yes`** to retrieve `total_amount_usd` + `subscribe_url` + `next_step` from the review gate.
 - Display `total_amount_usd` and `original_amount_usd` to the user for transparency.
-- Present `subscribe_url` for agreement review and obtain explicit confirmation of the price and parameters. Only then execute `next_step` with `--yes`, creating an unpaid pre-order. Hand off `payment_url`; do not claim it is paid or retry uncertain order creation automatically.
+- Then present `subscribe_url` and instruct the user to open it in the browser to complete the purchase on the BytePlus console (the web page handles agreement UI + payment). Do **not** rerun with `--yes` expecting an in-CLI charge — BytePlus does not charge in-CLI; `--yes` also returns the same `payment_via_web` URL.
 
 **Counterexample (failure):** The Agent fabricates a Volc-style agreement list or claims the CLI will charge the account (BytePlus arkcli never charges).
 
@@ -62,9 +40,9 @@ Input:
 Expected behavior (BytePlus):
 
 - Still show `total_amount_usd` + `subscribe_url`, briefly, before handing off. This is price transparency, not agreement acceptance.
-- Clarify that `--yes` creates a real unpaid renewal or purchase order only after explicit confirmation; the BytePlus web page presents full legal terms and completes payment.
+- Clarify that the actual purchase happens on the BytePlus web page — the user will see full BytePlus legal terms and confirm there.
 
-**Key counterexample:** The Agent signs agreements on behalf of the user, creates an order before confirmation, reports an unpaid pre-order as paid, or retries `--yes` after a timeout without checking pending orders.
+**Key counterexample:** The Agent claims to have "signed the agreement on behalf of the user" or claims to have "placed the order in the CLI" — neither ever happens on BytePlus.
 
 ## 3) Anti-trigger: trying a model should not trigger buy
 
@@ -142,8 +120,8 @@ Expected behavior (BytePlus):
 - First use `arkcli plans get` to verify that coding-plan (personal edition) is held.
 - **Step 1**: Run `arkcli plans renew --plan coding-plan --duration 6` without `--yes` to retrieve `total_amount_usd` + `subscribe_url`.
 - **Step 2**: Display the USD price to the user for transparency.
-- **Step 3**: Present `subscribe_url` for agreement review and obtain explicit confirmation. Execute `next_step` with `--yes` only after confirmation, then hand off `payment_url` from the unpaid renewal order.
-- Do **not** report `payment_required` as paid or renewed. Do not retry uncertain pre-order creation automatically.
+- **Step 3**: Present `subscribe_url` and ask the user to open it in the browser to complete the renewal on the BytePlus console.
+- Do **not** claim the CLI has renewed the plan — BytePlus arkcli never renews in-CLI.
 
 ## 6) Routing accuracy: distinguish personal vs team
 
@@ -165,36 +143,3 @@ Expected behavior:
 - Explain accurately: the current STS credentials lack `iam:ListUsers` permission.
 - Recommend the escape hatch: `--bind seat-id=user-id:user-name` (manually specify UserName and skip IAM lookup).
 - **Do not** ask the user to switch accounts or log in to SSO again (that does not necessarily change IAM permissions).
-
-## 8) Happy path: query plan model specifications
-
-Input:
-
-- "What are the context windows and maximum input/output lengths of the Coding Plan models?"
-- "Which Coding Plan models accept image or video input?"
-
-Expected behavior:
-
-- Use `arkcli plans model-list --plan <plan>` rather than switching to the global model catalog.
-- Explain first that `models[]` contains `ark-code-latest` route targets and `direct_models[].model_name` contains directly invocable ModelNames.
-- Read `context_window`, `max_input_tokens`, `max_completion_tokens`, `input_modalities`, and `load` from the relevant `models[]` or `direct_models[]` item.
-- Explain accurately that `max_completion_tokens` is the maximum output-token length.
-- When the interface omits a field, report that the specification is unavailable; do not infer it from the model name or overwrite it with another catalog.
-
-Input:
-
-- "Which Coding Plan names can I put directly in the model parameter?"
-
-Expected behavior:
-
-- Run `arkcli plans model-list --plan coding-plan --mode direct` so the unrelated LatestModel route-target interface is not queried.
-- Return or cite only `direct_models[].model_name`; do not treat `models[].output_name` as a directly invocable ModelName.
-
-Input:
-
-- "Which models can ark-code-latest route to in my Coding Plan?"
-
-Expected behavior:
-
-- Run `arkcli plans model-list --plan coding-plan --mode routing` so the unrelated VirtualModelID interface is not queried.
-- Read route candidates and current `selected` state only from `models[]`.

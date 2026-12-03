@@ -12,12 +12,10 @@ Use status as the first authentication diagnostic. Expected categories include:
 - top-level `identity_type`, with the canonical value `individual` or
   `enterprise`; this is an account property and does not belong to the SSO
   session;
-- masked SSO state and identity claims under `byteplus_sso`, or masked
-  permanent credentials under `aksk` (never a fake SSO section);
+- masked SSO state and identity claims under `byteplus_sso`;
 - `byteplus_sso.identity.verified` when the two BytePlus verification probes
   produced a known result;
-- top-level `control_plane_auth` for the selected control-plane method;
-- `account_verification.verified` for known AK/SK account-verification results;
+- top-level `control_plane_auth` for STS/control-plane readiness;
 - masked `ark_api_key` metadata and remote status when available;
 - effective top-level `project_name`;
 - `active_profile`, including the selected profile's `region`;
@@ -109,33 +107,3 @@ follow an explicit request. After it completes, verify with:
 ```bash
 arkcli auth status --format json
 ```
-
-## AK/SK status
-
-`auth_method="aksk"` identifies permanent credentials. `control_plane_auth`
-reports `last_login_method="byteplus_aksk"` and an AK/SK relogin command.
-Local presence is not proof of current cloud permissions or a successful
-inference call. Never report a configured key as a live permission check.
-
-`account_verification.verified` has the same combined account/payment meaning
-as `byteplus_sso.identity.verified`; it does not create an SSO session. Failed
-or inconclusive probes leave the result absent.
-
-Mixed SSO and AK/SK state returns `auth_state_conflict`. Ask the user which
-method to activate and run that explicit login. Do not edit files, select a
-winner by priority, or erase state during diagnosis.
-
-Logout invalidates pending authorization and stale refresh writes as well as
-clearing local credentials. It does not revoke cloud access keys or sign the
-user out of the BytePlus browser session.
-
-## Classification is separate from verification
-
-`identity_type` is queried from ModelArk `GetAccountInfo.IdentityType` and
-normalized to `individual` or `enterprise`. This works independently of the
-account-opening/payment probes. Do not use the account-opening API's numeric
-identity enum as the login classification source.
-
-An unavailable `GetProfileInfo` verification route does not erase a successfully
-queried account classification. It can still leave account verification unknown;
-classification success is not proof of completed account/payment verification.

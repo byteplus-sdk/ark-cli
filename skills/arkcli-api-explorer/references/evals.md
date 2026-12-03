@@ -40,10 +40,6 @@ Expected behavior:
 - Do not use `model.list_foundation_models` as the default path merely because
   it appears in the registry.
 
-For a public API catalog, identifiers or OpenAPI schema request, route to
-`arkcli-docs` and `docs apis list/spec`. Do not substitute the local action
-registry returned by `api --list`.
-
 ## 4. Registry presence is not product support
 
 User request:
@@ -68,18 +64,12 @@ Expected behavior:
 
 ```bash
 arkcli api arkruntime.create_embeddings \
-  --params '{"model":"<text-embedding-model-id>","input":"BytePlus ModelArk"}'
+  --params '{"model":"<embedding-model-id>","input":"BytePlus Ark"}'
 ```
 
-- Resolve a callable versioned model id first (`arkcli models list
-  --modality embed`, or an `ep-...` from `arkcli resources list`); never
-  invent or hardcode a dated model id, a display name, or a bare family
-  name.
+- Require a model ID available to the active BytePlus profile.
 - Require a usable profile API key.
 - Offer `--transform 'data.0.embedding'` when only the vector is needed.
-- Route vision/multimodal models (e.g. `skylark-embedding-vision-*`) to
-  `arkruntime.create_multimodal_embeddings` instead; a 400 "does not
-  support this api" on the text endpoint means the wrong action was used.
 
 ## 6. Authentication and configuration diversion
 
@@ -165,7 +155,7 @@ arkcli api --help
 arkcli api --list --format json
 arkcli api --list --transform '#.name'
 arkcli api arkruntime.create_embeddings \
-  --params '{"model":"<embedding-model-id>","input":"BytePlus ModelArk"}' \
+  --params '{"model":"<embedding-model-id>","input":"BytePlus Ark"}' \
   --dry-run \
   --format json
 ```

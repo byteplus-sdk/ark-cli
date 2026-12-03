@@ -4,7 +4,7 @@
 
 > **Write operation:** Modifies bindings between enterprise seats and sub-users. One `GrantSeats` call supports batches; the server returns per-item status (success and failure can coexist).
 
-Bind Agent Plan or Coding Plan enterprise-edition seats to IAM sub-users. The same Action supports the enterprise edition (`coding-plan-team`); the server infers the plan line from SeatID, so **Scene is not required**.
+Bind Coding Plan enterprise-edition seats to IAM sub-users. The same Action supports the enterprise edition (`coding-plan-team`); the server infers the plan line from SeatID, so **Scene is not required**.
 
 ## What if the employee's exact UserID is unknown
 
@@ -67,7 +67,7 @@ arkcli plans team seat-assign --plan coding-plan-team \
 
 | Parameter | Required | Type | Description |
 |------|------|------|------|
-| `--plan` | Yes | string | `agent-plan-team` / `coding-plan-team` |
+| `--plan` | Yes | string | `coding-plan-team` |
 | `--bind` | Yes | stringArray | Repeat for batch operations. Format: `seat-id=user-id` or `seat-id=user-id:user-name` |
 | `--project-name` | No | string | Project name, default `default` |
 

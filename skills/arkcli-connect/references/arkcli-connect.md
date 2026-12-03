@@ -122,12 +122,30 @@ before any `uninstall --purge-prefix` command.
 
 ## BytePlus refresh behavior
 
-Public npm installs include the CLI and English Skills in the platform package.
-Run `arkcli +connect` explicitly to install them into an agent. With
-`--refresh`, the CLI verifies the local tree and repairs missing or damaged
-files from the exact installed version of the platform package on npm. A failed
-repair ends the command before the agent directory is updated. Native installs
-use the release manifest. Internal embedded builds use the compiled snapshot.
+Public BytePlus npm packages use the reviewed English Skill manifest published
+with the release. `arkcli +connect --refresh` prefers the BytePlus CDN bundle
+and falls back to the BytePlus GitHub release bundle. Internal BytePlus builds
+may use the English bundle embedded in the current binary.
+
+The CLI output is authoritative: report the actual selected source as `cdn`,
+`github`, or `embedded`. Do not claim a remote refresh when the CLI reports
+`embedded`.
+
+## Post-install behavior
+
+The package post-install script:
+
+1. skips when `ARKCLI_SKIP_POSTINSTALL=1` or a CI environment is detected;
+2. validates the platform binary;
+3. attempts to open an interactive controlling terminal;
+4. runs the binary with `+connect` when that terminal is available;
+5. reports the unique target count and representative agent names in the
+   compact success line without per-target path progress;
+6. treats connection failure as non-blocking for package installation.
+
+Piped and other non-interactive installations skip automatically. The
+post-install path uses the same authoritative-catalog transaction and never
+opts into `--purge-prefix`.
 
 ## Common messages and errors
 

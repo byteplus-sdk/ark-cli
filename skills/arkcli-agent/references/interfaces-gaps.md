@@ -1,12 +1,5 @@
 # Interface Links and Gap
 
-## Current Integration Boundaries
-
-- BYOK model fields and per-request credentials are supported; see [byok.md](byok.md). Dream commands are not available in this product. Keep the default `agent_toolset_20260701`; do not infer availability of newer toolsets from another product's UI.
-- Todo Write uses `--tool`, is not a base-toolset member, and needs no Models. Read [Todo configuration](todo-write.md) for a Todo-only entry, product availability boundaries, and updates that preserve other tools.
-- A backend search-provider change does not add a CLI flag or authorize changing existing web_search configuration. Verify returned configuration and actual tool results. Preserve raw JSON for unknown event/tool-result shapes instead of dropping them because pretty rendering is unavailable.
-- Keep existing MA activation checks and confirmation; do not invent activation Actions. Internal trace/kernel-event access, main/subagent headers, outbound allowlists, and Nacos/TLS changes do not become user commands. PE tool's public contract is unconfirmed.
-
 ## Interface Links
 
 - Agent: `CreateAgent` / `GetAgent` / `ListAgents` / `UpdateAgent` / `DeleteAgent` / `ListAgentVersions`
@@ -27,7 +20,7 @@
 - Session creation, `+new session`, and `+iterate` support mounting an existing TOS directory through `--tos-path`.
 - Environment-variable credentials and managed OAuth refresh fields are supported by typed flags. Sensitive values accept `@file`.
 - Skill list/search use TOP `ListSkillsForTop` with `--source custom` (default), `--source ark`, or `--source all`; `all` omits the backend Source filter. Ark skills are read-only; SkillHub / market skills are unavailable in BytePlus. Custom skill zips are uploaded via the data plane `POST /api/v3/skills`, and custom skill version updates, listing, downloads, and deletions use OpenTOP Skill/SkillVersion actions.
-- Files API provides `list/get/upload/wait/delete/download`; `session resources add --path` performs upload -> wait active -> mount. `session artifacts list/export` queries `purpose=agent` with pagination and delivers content locally. Arbitrary sandbox reads and workspace archives use the [session task workflow](session-files.md#artifact-download-and-workspace-delivery); no public direct filesystem API is confirmed.
+- Files API already has `list/get/upload/wait/delete` commands; `session resources add --path` can automatically upload -> wait active -> mount.
 - Session events/list/stream, threads/list/get are already implemented directly on the data plane, without relying on ArkBFF.
 - `ListSessionsForTop` is aligned for session lists: `--agent-id` sends `AgentIds`, `--page/--limit` sends `PageNumber/PageSize`, and `--page-all` fetches continuous pages.
 - `+tail` already provides human-readable pretty output; `+new session` without parameters is the PRD session selector entry, allowing continuation of existing sessions or creation of a new session with an agent or environment; `+new session <agent-id> --environment-id <env-id>` creates a one-shot/stdin/TTY REPL session. `+new session`, `+iterate`, and `+tail` recover stream interruptions through event-list compensation.

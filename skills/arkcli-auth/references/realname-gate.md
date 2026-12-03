@@ -7,8 +7,7 @@ BytePlus account-opening and payment verification form a required product gate.
 The public CLI contract is:
 
 ```text
-byteplus_sso.identity.verified   (SSO)
-account_verification.verified    (AK/SK)
+byteplus_sso.identity.verified
 ```
 
 Ark CLI derives that boolean from two independent checks:
@@ -39,8 +38,7 @@ creation, and Managed Agent creation:
    to the write. Do not generalize it into a gate for unrelated read-only
    inspection.
 
-2. Read `byteplus_sso.identity.verified` for SSO, or
-   `account_verification.verified` for AK/SK:
+2. Read `byteplus_sso.identity.verified`:
    - `true`: continue the original workflow.
    - `false`: stop and send the user to
      `https://console.byteplus.com/user/basics/`. Wait for the user to complete
@@ -62,7 +60,7 @@ status mapping, product isolation, and error-degradation behavior.
   `https://console.byteplus.com/user/basics/`.
 - Do not retry with another model, account, Region, project, or product.
 - Do not poll the verification APIs while waiting for the user.
-- Do not treat successful SSO/AKSK login, an active API key, or one completed check as
+- Do not treat successful SSO, an active API key, or one completed check as
   proof that the full gate passed.
 - Do not report a missing `verified` field as either verified or unverified.
 

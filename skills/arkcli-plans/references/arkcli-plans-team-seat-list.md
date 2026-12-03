@@ -2,7 +2,7 @@
 
 > **Prerequisite:** Read [`../../arkcli-shared/SKILL.md`](../../arkcli-shared/SKILL.md) first to understand authentication, global parameters, and safety rules.
 
-List Agent Plan / Coding Plan **enterprise-edition** seats, supporting seven filtering dimensions + pagination. Read operation.
+List Coding Plan **enterprise-edition** seats, supporting seven filtering dimensions + pagination. Read operation.
 
 ## Commands
 
@@ -35,7 +35,7 @@ arkcli plans team seat-list --plan coding-plan-team --page-number 2 --page-size 
 | Parameter | Required | Type | Description |
 |------|------|------|------|
 | `--plan` | Yes | string | `coding-plan-team` (personal-edition plans are rejected) |
-| `--type` | No | string | Tier filter: Agent Plan Team `small/medium/large/max`; Coding Plan Team `lite/pro` |
+| `--type` | No | string | Tier filter: coding-plan-team accepts `lite/pro` |
 | `--seat-ids` | No | string | Comma-separated exact filter; **maximum 1,000 per call** (client checks first) |
 | `--user-name` | No | string | Filter by the bound sub-user name |
 | `--seat-status` | No | int | 1=Idle (unbound) / 2=Active (bound). Other values are rejected |

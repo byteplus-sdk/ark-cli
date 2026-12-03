@@ -14,10 +14,6 @@ Read this file before using any other `arkcli-*` Skill. Keep common execution,
 authentication, output, and safety rules here instead of duplicating them in
 each capability Skill.
 
-## Installation and default entry
-
-For npm/Native installation or switching the default command, read the installation section in [`references/update.md`](references/update.md). Use the product-specific npm prefix and activate the new package within the same parent-shell installation command. A bare npm install does not guarantee immediate command selection.
-
 ## When To Trigger
 
 - before using any other BytePlus `arkcli-*` Skill;
@@ -68,25 +64,6 @@ Load detailed shared guidance only when needed:
 
 Choose commands from the user's goal, not from an API action name.
 
-### Control plane vs data plane
-
-Different commands use different credentials. Passing `--api-key` / `--base-url` to a command that
-does not consume data-plane overrides fails fast, so do not treat them as universal credentials.
-
-| Capability | Plane | Credential | Constraint |
-|---|---|---|---|
-| Model catalog, Endpoint, custom model, Dataset, fine-tuning, usage/billing management | **Control plane** | BytePlus SSO-derived STS or explicitly configured AK/SK (`arkcli auth status` / `auth login`) | Does not consume `--api-key` / `--base-url`; an API key from `.env` is for inference only |
-| `+chat` / `+gen` / `+understand` / Managed Agent session and files / raw runtime calls | **Data plane** | Profile API key, plan seat key, or explicit `--api-key` (with `--base-url` when required) | Inference/session only; do not use it to change control-plane resources |
-
-Fine-tuning is a control-plane workflow, not a plan-model inference call. `train finetune create` rejects
-`--api-key`. Use `--train-file` / `--validation-file` so ArkCLI uploads local data to managed TOS, and do
-not route SFT / LoRA / DPO / RL to `+chat` or `+gen`.
-
-For explicit documentation requests, a documentation URL, or missing product
-knowledge delegated by an owning Skill, use [docs](../arkcli-docs/SKILL.md).
-Read the returned Markdown before answering. Do not replace resource operations,
-authentication, diagnosis or CLI help with documentation search.
-
 1. Prefer a product command: `arkcli <domain> <verb>` or
    `arkcli +<workflow>`.
 2. Read the capability reference before executing a documented command.
@@ -133,14 +110,10 @@ arkcli <command> ...
 Except for authentication commands, profile inspection, local Skill listing,
 and `arkcli update ...`, check authentication before a remote business command.
 
-**Pending authorization takes precedence over starting another login.** If this turn or the user supplies a previous `stage=authorize_pending` and the user has neither completed authorization nor returned a code, wait. Do not rerun any `auth login`, `config init`, or the original business command. One read-only `auth status` check is allowed: resume if the required valid credentials already exist; `logged_in=false` alone does not establish that the pending session expired or disappeared, so keep waiting. Restart Phase 1 only after an explicit CLI session-expired/missing error or an explicit user request to restart login.
-
 1. Run `arkcli auth status --format json`.
 2. If the session is valid, continue the original task.
-3. Recover the selected method. For SSO, tell the user before starting
-   `arkcli auth login`. For explicit AK/SK intent, use `arkcli auth login aksk`
-   and the owning authentication Skill's safe input/confirmation rules. A
-   successful login removes the other method; never switch methods implicitly.
+3. If the session is missing or expired, tell the user that BytePlus SSO is
+   starting, then run `arkcli auth login`.
 4. In a non-browser or non-interactive environment, use the two-phase flow:
 
 ```bash
@@ -163,8 +136,8 @@ creation, or Managed Agent creation, run:
 arkcli auth status --format json
 ```
 
-Read `byteplus_sso.identity.verified` for SSO, or
-`account_verification.verified` for AK/SK, before these billable writes:
+Read `byteplus_sso.identity.verified` before executing one of these billable
+writes:
 
 - `true`: continue.
 - `false`: stop, send the user to

@@ -54,14 +54,3 @@ returned by the current command.
 An expired session may still expose non-secret historical identity fields for
 diagnosis while setting `logged_in=false`. Treat those fields as context only;
 do not use them to authorize a remote operation until login succeeds again.
-
-## AK/SK identity
-
-After full AK/SK login, `auth_method="aksk"` and the verified caller metadata
-supply account/subject fields, including TRN when available. A root account
-may not have a separate IAM user ID; do not invent one. Account ID equality
-does not establish that two IAM users are the same subject.
-
-`auth_state_conflict` is an error, not an anonymous identity. An explicit new
-login is required to repair mixed state. Never fall back to SSO automatically
-when permanent credentials fail.
