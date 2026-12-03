@@ -2,13 +2,6 @@
 
 Delete an inference endpoint (irreversible)
 
-## Required order for single and batch deletion
-
-1. Resolve the requested IDs within the user's scope. Run `arkcli infer endpoint get <endpoint-id> --format json` for **each ID**. Check the returned identity, actual model binding when filtering by model, and current status. Record read failures separately.
-2. Present one confirmation list before any write. For example, “A is Running. Stop serving requests, then permanently delete A. B is Stopped. Permanently delete B. Proceed with these actions?” A confirmation covering the listed actions applies to that list only.
-3. For each confirmed `Running` ID, run `arkcli infer endpoint stop <endpoint-id>`, then repeat the same `get`. If the transition is still in progress, use bounded read-only polling. Run `arkcli infer endpoint delete <endpoint-id>` only when the read confirms a deletable state such as `Stopped`. For an already stopped target, skip the stop step.
-4. On stop failure, read failure, timeout or unknown state, withhold deletion for that ID and report the reason. If a status rejection occurs after a verified read, read again and reconcile the plan before any further write. Report the outcome by ID.
-
 ## Usage
 
 ```bash
@@ -58,6 +51,10 @@ When agents (Claude Code / OpenCode, and others) call `infer endpoint delete` th
 `GetEndpoint` nor `DeleteEndpoint` and does not enter the confirmation gate.
 The plan does not prove that the endpoint exists, is deletable, or will be
 accepted by the server.
+
+### Recommendation before deletion
+
+If the endpoint is in the `Running` state, some scenarios require `stop` before `delete`. When the status does not allow deletion, the backend returns `OperationDenied.EndpointStatus`, and arkcli translates it into "endpoint status does not allow this operation" and suggests using `infer endpoint get <id>` to check the status.
 
 ## Global Flags
 

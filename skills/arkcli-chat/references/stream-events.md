@@ -23,9 +23,9 @@ extracting assistant output text. Malformed lines must fail validation, not be d
 
 ## When to use
 
-- **autotest** — Automated tests need per-event assertions (event type, usage, response ID, etc.).
-- **agent / programmatic consumption** — Upstream programs need to parse streaming output as structured data, instead of extracting it from human-readable text with regular expressions.
-- **Debugging** — Use this when you want to see each event type and parameter actually sent by the server.
+- **autotest** —— Automated tests need per-event assertions (event type, usage, response ID, etc.).
+- **agent / programmatic consumption** —— Upstream programs need to parse streaming output as structured data, instead of extracting it from human-readable text with regular expressions.
+- **Debugging** —— Use this when you want to see each event type and parameter actually sent by the server.
 
 ## Flag quick reference
 

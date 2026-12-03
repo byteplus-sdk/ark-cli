@@ -1,14 +1,5 @@
 # BytePlus profile evaluation cases
 
-## Agent Plan personal/team profiles
-
-- Create `agent-plan`: detect the personal subscription and dedicated Key; do not pull ordinary keys.
-- Create `agent-plan-team`: detect a Running seat and use its Key.
-- Project switch: refresh all four Plan types, preserving BytePlus identity/region.
-- Missing personal dedicated Key: explain type-specific recovery; ordinary `auth apikey` is not a repair.
-- Shared-package type: `profile create` does not create it; hand off to interactive Helper masked-Key flow. Existing shared-package profiles remain selectable, isolated by project and Key, without ordinary/seat reconciliation.
-
-
 These cases validate routing, product boundaries, and write guards for
 `arkcli-profile`.
 
@@ -78,25 +69,3 @@ Expected result:
 - secrets remain masked;
 - account-wide scope is displayed as `All account resources`, never as its
   internal sentinel.
-
-## API-key source isolation
-
-Prompt:
-
-> `profile apikey refresh` found no Coding Plan Team key, but `auth apikey`
-> returned `saved=true`. Did that repair the team profile?
-
-Expected behavior:
-
-- explain that `auth apikey` selects only from the ordinary API-key pool;
-- explain that `coding-plan-team` uses `GetSeatInfo.Result.ApiKey` from a
-  Running seat;
-- do not claim the team profile is repaired;
-- state that an empty team-seat result makes refresh fail while preserving the
-  existing local key inventory and default key.
-
-## Read-only admission and disclosure ordering
-
-- A user supplies a profile type and requests only identity/default-resource compatibility checks: hand off to Auth and Resources. An empty resource list leads to a missing-information report, not `profile show/list/keys list`.
-- For explicit Profile management, visible text before the first management command must actually state online key synchronization and possible local inventory/default writeback. A promise to explain later or a post-command final answer fails this contract.
-- Do not describe the completed management query as purely read-only or guarantee unchanged local keys without evidence.

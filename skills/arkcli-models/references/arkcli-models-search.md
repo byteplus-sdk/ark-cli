@@ -9,8 +9,8 @@
 ```bash
 # Basic
 arkcli models search                       # All entries sorted by UpdateTime descending
-arkcli models search dola                  # Keyword (or use --keyword dola)
-arkcli models search dola --size 5         # Explicitly truncate to five entries
+arkcli models search doubao                # Keyword (or use --keyword doubao)
+arkcli models search doubao --size 5       # Explicitly truncate to five entries
 
 # Modality filtering (required for D3)
 arkcli models search --modality video      # Video generation models
@@ -88,7 +88,7 @@ Each item:
   "update_time": "2026-03-28T...",
   "foundation_model_tag": { "filter_task_types": [...], "task_types": [...] },
 
-  // — enrichment (from ArkModels; null when SSO fails) —
+  // —— enrichment (from ArkModels; null when SSO fails) ——
   "context_window": 262144,
   "max_input_tokens": 229376,
   "max_completion_tokens": 65536,

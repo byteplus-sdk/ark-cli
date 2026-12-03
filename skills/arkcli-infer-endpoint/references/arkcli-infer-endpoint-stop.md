@@ -2,8 +2,6 @@
 
 Stop an inference endpoint
 
-When stopping a running endpoint for deletion, first obtain confirmation covering both the service interruption and permanent deletion. After `stop` succeeds, run `arkcli infer endpoint get <endpoint-id> --format json` and verify a deletable state before continuing. See the [delete procedure](arkcli-infer-endpoint-delete.md).
-
 ## Usage
 
 ```bash
