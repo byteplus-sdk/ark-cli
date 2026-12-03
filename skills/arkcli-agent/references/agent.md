@@ -2,8 +2,6 @@
 
 `BaseAgent`, when returned by the service, is retained in JSON/YAML and shown as `base_agent` in table output. `+new-agent --fork` preserves it; an explicit create `--base-agent` overrides the source value. It is a base type, not an `agent-*` resource ID. Do not infer Volc Vision/Ultra availability in BytePlus from this shared field support or use Volc-specific templates. Agent update and Session overrides do not expose base-type changes.
 
-Create and `+new-agent` accept `--base-agent codex` or `deepseek-harness` (`deepseekharness` is normalized). Create, update and `+new-agent` accept `--base-agent-runtime` as a JSON/YAML object or `@file`. Native keys and integer precision are preserved in `BaseAgentRuntime`, including reads and Agent forks. `{}` clears the configuration; omission/null retains it on update. Native runtimes use server tool defaults when tools are omitted; explicit `tools:[]` remains empty. These input capabilities do not establish regional rollout or account eligibility. Preserve server errors and RequestId; do not automatically switch engines, models or apply for access.
-
 When configuring `speed/thinking/reasoning_effort/service_tier`, query the target model's [runtime parameter metadata](model-config.md). Values from another model are not universal enums.
 
 ## Create Agent SOP
@@ -87,7 +85,7 @@ Select rule:
 - If the user explicitly requests a model family, narrow candidates with `--name <keyword>`:
 
 ```bash
-arkcli agent model list --name seed-2-0-pro --format json
+arkcli agent model list --name doubao-seed-2-0-pro --format json
 ```
 
 - Need troubleshooting or confirmation why a model is not selectable,Add `--include-all`,View `agent_support=false` entry.

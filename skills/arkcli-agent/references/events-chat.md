@@ -1,9 +1,5 @@
 # Events and Chat
 
-## Tool result retries
-
-`agent session events send <session-id> --event @result.json --event-id <original-id>` sets one stable event ID. An existing ID must match; the flag cannot target a batch. IDs supplied in raw event objects are preserved. Sends use one attempt, without automatic retries for 400/409/503. If explicitly replaying a result, retain the original event ID, tool/custom-tool use ID, and unchanged content. Do not change content under the same ID or generate a new ID for the same result. Codex and Loop differ for in-flight and repeated requests; preserve the original error and RequestId rather than treating every conflict as transient.
-
 `+new session --message` (or non-TTY stdin) returns exit code 5, `agent_execution_failed`, when the turn fails, including failures recovered through event-list backfill. Creating a Session does not prove successful model execution. `+iterate` shares this turn-wait behavior. Use the Session ID and sent cursor in the error to investigate; do not automatically recreate the Session or resend the message.
 
 ## Event/Chat Experience

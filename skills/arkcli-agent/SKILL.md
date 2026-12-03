@@ -1,7 +1,7 @@
 ---
 name: arkcli-agent
 version: 0.3.1
-description: "Create, inspect, update, debug, and interact with BytePlus ModelArk Managed Agents and their sessions, skills, files, and MCP integrations. Delegate MA concepts, API semantics and official guidance to arkcli-docs; use this Skill and help for CLI usage."
+description: "Create, inspect, update, debug, and interact with BytePlus Ark Managed Agents and their sessions, skills, files, and MCP integrations."
 metadata:
   requires:
     bins: ["arkcli"]
@@ -12,8 +12,6 @@ metadata:
 
 # arkcli-agent
 
-For artifact listing/export and file download, use `agent session artifacts list/export` and `agent file download`; read [artifact downloads](references/session-files.md#artifact-download-and-workspace-delivery). `+export` remains a diagnostics archive, not an artifact export.
-
 **CRITICAL — Before starting, MUST read the documentation for [`../arkcli-shared/SKILL.md`](../arkcli-shared/SKILL.md).**
 
 Use this skill to create, query, debug, or interact with ARK Managed Agents. Core principle: use stable product commands and avoid direct use of OpenTOP Actions unless necessary; Session runtime resources, events, threads, and Files APIs should use the data plane directly; MCP OAuth logins should first check the backend provider and then use `arkcli-agent +mcp-login`.
@@ -23,11 +21,7 @@ Before execution, read the corresponding reference based on the user's intention
 ## Minimum Decisions for Agent Creation
 
 For questions about command usage, field meanings, or complete output already available,
-reuse documentation already read and existing evidence. For missing MA product concepts,
-API semantics, limits or usage guidance, read the
-[Managed Agents query rules](../arkcli-docs/SKILL.md#managed-agents-query-rules).
-Use this Skill's references and leaf `--help` for CLI flags, not product documentation.
-Do not query account resources just to explain concepts. Query the server for
+answer from documentation and existing evidence without live probes. Query the server for
 current account configuration, resource state, or model availability. Reuse complete results;
 a name/grep miss does not prove absence. Identify whether the target is an Agent, Environment,
 or Session; use a supplied exact ID directly instead of listing everything.
@@ -50,7 +44,6 @@ For an explicitly requested self-hosted endpoint or BYOK model, this release cov
 
 | User Intent | Preferred Command | Details |
 | --- | --- | --- |
-| MA concepts, API semantics, limits or error-code meaning | Delegate to `arkcli-docs`; search without a path, get a supplied official path directly | [MA query rules](../arkcli-docs/SKILL.md#managed-agents-query-rules); read and cite the body without creating resources or sending tasks |
 | Create/Update/Delete Managed Agent | `arkcli agent agent ...` | [`references/agent.md`](references/agent.md) |
 | Enable/Disable the Todo Planning Tool | `agent agent create/update --tool`; not a base toolset member, no Models | [`references/todo-write.md`](references/todo-write.md) |
 | Copy an Existing Agent and Rename/Modify Configuration | `arkcli +new-agent --fork <agent-id> [--name <new-name>]` | [`references/agent.md`](references/agent.md#Copy-agent) |

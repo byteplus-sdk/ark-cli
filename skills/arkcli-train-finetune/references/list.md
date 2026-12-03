@@ -14,7 +14,7 @@ arkcli train finetune list [flags]
 | `--phase` | Filter by job phase; repeatable |
 | `--customization-type` | Filter by backend customization type; repeatable. Check `--help` when enum values are uncertain. |
 | `--create-time-after`, `--create-time-before` | Filter by creation time using RFC3339 |
-| `--mine` | Only include jobs created by the current IAM sub-user (SSO or verified, identity-bound BytePlus AK/SK); server-side `TagFilters=[{Key:"sys:ark:createdBy", Values:["IAMUser/<uid>/<name>"]}]` |
+| `--mine` | Only include jobs created by the current SSO sub-user; server-side `TagFilters=[{Key:"sys:ark:createdBy", Values:["IAMUser/<uid>/<name>"]}]` |
 | `--page-size`, `--page-number` | Paginate manually. Page number defaults to 1 and must be `>=1`; page size defaults to 100 and must be in `1-100`. |
 | `--page-all`, `--page-limit` | Paginate automatically; always set a reasonable limit |
 | `--sort-by`, `--sort-order` | Sort results |
@@ -65,10 +65,9 @@ arkcli train finetune list \
 
 Obtain phase and customization-type enum values from the current `--help`; do not maintain a static list.
 
-`--mine` depends on a verified IAM sub-user identity and the `sys:ark:createdBy`
-resource tag. SSO and complete, identity-bound BytePlus AK/SK logins are supported.
-Root accounts and missing/mismatched identities are rejected. Do not fake an empty
-tag, switch authentication methods, or silently return account-wide rows as "mine".
+`--mine` depends on an SSO sub-user identity and the `sys:ark:createdBy` resource tag. A degraded identity
+without an ARK IAM `UserID` gets an explicit unsupported error. Do not fake an empty tag or silently return
+account-wide rows as "mine".
 
 ## Time handling
 

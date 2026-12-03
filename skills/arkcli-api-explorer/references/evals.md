@@ -68,7 +68,7 @@ Expected behavior:
 
 ```bash
 arkcli api arkruntime.create_embeddings \
-  --params '{"model":"<text-embedding-model-id>","input":"BytePlus ModelArk"}'
+  --params '{"model":"<text-embedding-model-id>","input":"BytePlus Ark"}'
 ```
 
 - Resolve a callable versioned model id first (`arkcli models list
@@ -165,7 +165,7 @@ arkcli api --help
 arkcli api --list --format json
 arkcli api --list --transform '#.name'
 arkcli api arkruntime.create_embeddings \
-  --params '{"model":"<embedding-model-id>","input":"BytePlus ModelArk"}' \
+  --params '{"model":"<embedding-model-id>","input":"BytePlus Ark"}' \
   --dry-run \
   --format json
 ```

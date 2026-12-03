@@ -18,7 +18,7 @@ These three flags let `+chat` actually control server-side caching, reasoning de
 | flag | Type | Value / form |
 |---|---|---|
 | `--caching` | string | `enabled` / `disabled` (empty means use the server default) |
-| `--cache-prefix` | bool | Used with `--caching`; enables prefix-cache (used by autotest's `prefix_cache_test`).**Mutually exclusive with `--max-output-tokens`** — The server constraint is `caching.prefix is not supported when max_output_tokens is set`, and arkcli intercepts this combination on the client side. |
+| `--cache-prefix` | bool | Used with `--caching`; enables prefix-cache (used by autotest's `prefix_cache_test`).**Mutually exclusive with `--max-output-tokens`** —— The server constraint is `caching.prefix is not supported when max_output_tokens is set`, and arkcli intercepts this combination on the client side. |
 | `--thinking` | string | `auto` / `enabled` / `disabled` (empty means use the server default) |
 | `--expire-at` | int (epoch sec) | Use with `--store`; if not passed, the server default GC policy is used. |
 

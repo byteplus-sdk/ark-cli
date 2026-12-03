@@ -1,7 +1,5 @@
 # plans get
 
-> **Agent Plan Team shared package:** administrators in a concrete project may receive a row with `plan=agent-plan-team`, `type=agent-plan-team-shared-pool`, quantity/status/expiry. The backend shared discriminator and internal instance ID are not seat tiers or public selectors. Data comes from the project's shared-package configuration and billing snapshot; non-admin and account-wide queries omit the row.
-
 > **Prerequisite:** Read [`../../arkcli-shared/SKILL.md`](../../arkcli-shared/SKILL.md) first to understand authentication, global parameters, and safety rules.
 
 > **Scope limitation:** `plans get` answers only "which plans do I **hold** + status (Effective/Running/...)" and **does not answer "how much has been used / how much remains / when it resets / breakdown by model"**. For quota queries, use:
@@ -10,7 +8,7 @@
 >
 > See [`../../arkcli-usage/SKILL.md`](../../arkcli-usage/SKILL.md).
 
-Return all plans **actually held** by the current account in one call: an aggregation of Agent Plan and Coding Plan personal + team editions. This is a read operation with no side effects.
+Return all plans **actually held** by the current account in one call: an aggregation of Coding Plan personal + team editions. This is a read operation with no side effects.
 
 ## Command
 
@@ -20,7 +18,7 @@ arkcli plans get
 
 ## Parameters
 
-No parameters. All four Plan paths (`agent-plan`, `agent-plan-team`, `coding-plan`, `coding-plan-team`) are fetched concurrently.
+No parameters. Both plan paths (`coding-plan` / `coding-plan-team`) are fetched concurrently.
 
 ## Return value
 
@@ -48,7 +46,7 @@ No parameters. All four Plan paths (`agent-plan`, `agent-plan-team`, `coding-pla
 
 | Field | Appears when | Meaning |
 |------|---------|------|
-| `key` | always | Stable identifier: agent-plan / agent-plan-team / coding-plan / coding-plan-team |
+| `key` | always | Stable identifier: coding-plan / coding-plan-team |
 | `scope` | always | personal / team |
 | `tier` | When held | Personal: lite/pro (coding); team: tier of the current user's seat |
 | `status` | When held | Personal: Effective / Pending / Expired, and others; team: Running |

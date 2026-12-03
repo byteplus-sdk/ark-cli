@@ -12,10 +12,6 @@ Profiles may store a default resource per modality:
 The default may be a model ID or an Endpoint ID depending on the active
 profile and the capability contract. Never infer one form from the other.
 
-`agent-plan-team-shared-pool` profiles use the administrator-distributed
-shared-package API key and the shared-package `/api/plan/v3` data plane. They do
-not inherit ordinary or coding-plan seat keys.
-
 ## Selection rules
 
 1. If the user passes `--model` or `--endpoint`, use the explicit value after

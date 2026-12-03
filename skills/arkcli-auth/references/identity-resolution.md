@@ -2,7 +2,7 @@
 
 > Read this reference when the user asks for resources created, owned, or used by the current BytePlus identity.
 
-"My resources" must be resolved against the active IAM sub-user identity, obtained through SSO or a complete `auth login aksk`. Never return an account-wide list and label it as the current user's resources.
+“My resources” must be resolved against the active SSO identity. Never return an account-wide list and label it as the current user's resources.
 
 ## Decision Order
 
@@ -21,21 +21,7 @@ arkcli auth whoami --format json
 arkcli auth status --format json
 ```
 
-For AK/SK, the current credentials must match the identity-store binding from
-the completed login, including AccountID, UserID, UserName, and TRN. An arbitrary
-AK/SK pair or a data-plane API key with copied identity fields is insufficient.
-Root identities remain unsupported by `--mine`.
-
-If authentication or the binding is unavailable, preserve the selected method:
-use `arkcli auth login aksk` for explicit AK/SK intent, or the SSO login flow for
-SSO. Do not automatically switch methods. Successful login replaces the other
-method, and no previous SSO token is needed for AK/SK ownership filtering.
-
-Endpoints and fine-tuning use `sys:ark:createdBy=IAMUser/<UserID>/<UserName>`.
-Custom models use the backend's `Filter.Mine=true`; usage and billing retain
-their documented Endpoint/API-key attribution rules. These filters do not grant
-cloud permissions. The same subject can see different results when its SSO and
-AK/SK credentials have different permissions.
+If SSO is expired or the identity is unavailable, ask the user to run `arkcli auth login` before applying a personal ownership filter.
 
 ## Rules for Agents
 

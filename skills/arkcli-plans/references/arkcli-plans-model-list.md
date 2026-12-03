@@ -1,7 +1,5 @@
 # plans model-list
 
-> **Agent Plan Team shared package:** pass `--plan agent-plan-team --type agent-plan-team-shared-pool`. Administrator permission and a concrete project are required before shared-package discovery. The catalog uses the enterprise shared-package scope and returns `plan=agent-plan-team` plus `type=agent-plan-team-shared-pool`, not a seat tier. `plans model-apply` is unsupported for the shared-package type in this phase.
-
 > **Prerequisite:** Read [`../../arkcli-shared/SKILL.md`](../../arkcli-shared/SKILL.md) first to understand authentication, global parameters, and safety rules.
 
 List two model sets for a specified plan: `models` contains route targets behind
@@ -11,12 +9,12 @@ load and capability metadata. Read operation.
 
 ## Commands
 
-When the current identity holds exactly one active Plan, omitting
+When the current identity holds exactly one active Coding Plan, omitting
 `--plan` auto-detects that plan. If both personal and team editions are active,
 the CLI asks for an explicit target instead of guessing.
 
 ```bash
-# Auto-detect the only active Plan
+# Auto-detect the only active Coding Plan
 arkcli plans model-list
 
 # View Coding Plan personal-edition models
@@ -36,7 +34,7 @@ arkcli plans model-list --plan coding-plan --mode routing
 
 | Parameter | Required | Type | Description |
 |------|------|------|------|
-| `--plan` | No | string | Choose `agent-plan`, `agent-plan-team`, `coding-plan` or `coding-plan-team`; when omitted, auto-detect the only active Plan and require an explicit value if multiple plans are active |
+| `--plan` | No | string | Choose `coding-plan` or `coding-plan-team`; when omitted, auto-detect the only active Coding Plan and require an explicit value if multiple plans are active |
 | `--mode` | No | string | `all`, `direct`, or `routing`; defaults to `all`. `direct` fetches only direct ModelNames, while `routing` fetches only smart-routing candidates |
 
 ## Return value
@@ -99,7 +97,7 @@ arkcli plans model-list --plan coding-plan --mode routing
 
 ## Notes
 
-- With an explicit `--plan`, the CLI resolves that target's active tier. Without it, the CLI queries the current identity's Agent Plan / Coding Plan subscriptions and selects only when exactly one is active; multiple active plans or any incomplete status lookup require an explicit target. Every model-list request still carries `Edition` and `BizInfo`.
+- With an explicit `--plan`, the CLI resolves that target's active tier. Without it, the CLI queries the current identity's Coding Plan subscriptions and selects only when exactly one is active; multiple active plans or any incomplete status lookup require an explicit target. Every model-list request still carries `Edition` and `BizInfo`.
 - `--mode all` queries both model interfaces. `--mode direct` queries only VirtualModelID and returns an empty `models` array. `--mode routing` queries only LatestModel and returns an empty `direct_models` array. Team routing may still read seat information to identify the selected route.
 - Personal and team editions use different sources for the current ark-code-latest selection:
   - Personal: the server returns the model list + Enabled flag at subscription granularity.

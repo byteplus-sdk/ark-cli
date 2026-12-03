@@ -1,14 +1,5 @@
 # BytePlus profile evaluation cases
 
-## Agent Plan personal/team profiles
-
-- Create `agent-plan`: detect the personal subscription and dedicated Key; do not pull ordinary keys.
-- Create `agent-plan-team`: detect a Running seat and use its Key.
-- Project switch: refresh all four Plan types, preserving BytePlus identity/region.
-- Missing personal dedicated Key: explain type-specific recovery; ordinary `auth apikey` is not a repair.
-- Shared-package type: `profile create` does not create it; hand off to interactive Helper masked-Key flow. Existing shared-package profiles remain selectable, isolated by project and Key, without ordinary/seat reconciliation.
-
-
 These cases validate routing, product boundaries, and write guards for
 `arkcli-profile`.
 

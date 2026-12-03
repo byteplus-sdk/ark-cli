@@ -85,7 +85,6 @@ arkcli resources list --modality video   # or image
 ```
 
 - **Platform differences (`resources list` already routes automatically by profile; just read items)**:
-  - `agent-plan`, `agent-plan-team`, and shared-package profiles -> items are directly callable Plan model names. New profiles seed visual defaults from their catalog; existing profiles without a default can select the first confirmed matching model for that execution without saving it. Missing capability metadata is not evidence of text-only support; inspect the catalog or explicitly supply a verified model and modality.
   - `platform` profile → items are **inference endpoints (EPs)** (`ep-xxx`), and each EP binds a model internally.
   - `coding-plan` profile → It does not contain vision models itself. `+gen image/video` automatically uses the platform data plane, and **`--model` must explicitly pass an EP on platform**.
 - `is_default: true` marks the current default for this modality. Prefer it when the user does not specify one.
@@ -99,14 +98,14 @@ arkcli models get "$MODEL" --transform supported_params
 ```
 
 - **`$MODEL` is a model name**: Get the `supported_params` list for this model (each item contains `name / type / support / min / max / enum / required`).
-  - Keep using `models get`. A documented negative and an undocumented field are different: do not silently discard user requirements or reject an existing flag just because the field is missing.
+  - > **MUST: Step 3 can only use parameters where `support=true` here, and values must be within the `min/max/enum` range.** Parameters not in the list (or with `support=false`) will be rejected by `+gen`.
   - **You can directly use the ID returned by Step 1 `resources list`**: `models get` normalizes by DisplayName to the canonical hyphenated name. But normalization **only accepts the one form where "the dotted spelling == the lowercased DisplayName"** — it is not "any dotted name works". Step outside that and you get `not found`:
     - ✅ `dreamina-seedance-2.0-fast` (its DisplayName is exactly `Dreamina-Seedance-2.0-fast`) → `dreamina-seedance-2-0-fast`
     - ✅ `dola-seedream-5.0-pro` (DisplayName `Dola-Seedream-5.0-pro`) → `dola-seedream-5-0-pro`
     - ❌ `dola-seedream-5.0-pro-260628` — **dotted spelling + date snapshot**: the DisplayName carries no date, so it does not match
 
     **Rule**: any name with a date snapshot always uses the hyphenated form (`dola-seedream-5-0-pro-260628`); the dotted form is only for dateless family / variant names. If `not found` persists, check the canonical name with `arkcli models search <family name>` rather than guessing where the dots go.
-  - Missing or empty means the product documentation does not establish parameter support for that version. Do not switch models, discard existing flags or submit a trial generation. Continue polling historical tasks with their original IDs.
+  - If the model is found but `supported_params` is empty / `null`, that version has no configured catalog or its upstream catalog is currently unparseable. Preserve any `warn: model supported_params enrichment failed: ...` line from stderr for troubleshooting. **Do not guess parameters manually**: `+gen` automatically applies built-in modality fallback defaults (video: `resolution=720p` / `duration=5` / `ratio=adaptive`) to fill parameters you did not specify. **Image tasks get no `size`** — the canvas follows the aspect ratio described in the prompt plus the server default, and pinning a 1:1 constant would override a ratio the prompt already states; pass `--size` explicitly when you need a fixed canvas. When the control-plane lookup *fails* (as opposed to the model simply having no catalog), stderr also carries a `warn: ...` line saying validation was skipped — it goes to stderr rather than the JSON payload, and appears even when generation fails. Go directly to Step 3.
 - **`$MODEL` is an EP (`ep-xxx`)**: Skip this step. It is normal that supported_params cannot be found for an EP. Also, `+gen` **does not** apply fallback defaults to EPs (the model behind the EP may support higher capabilities, and forcing defaults may downgrade it incorrectly). Degrade open directly and let the server decide.
   - Only the `supported_params` lookup is skipped. A real `+gen` call still resolves image/video through `Endpoint -> ModelReference -> FoundationModel metadata`.
   - Provide `--modality` only when authoritative metadata is unavailable or conflicting.
@@ -135,12 +134,12 @@ arkcli +gen --model "$MODEL" --input @ref.jpg "<prompt>"
 | Modality | Default behavior | How you should read the result |
 |------|---------|---------------|
 | **Video** | **Asynchronous**: immediately returns `task_id` + `status: queued` | `queued` **is not a failure**. Use `arkcli gen get <task_id> --open` to poll until `succeeded`—**this `gen get` call will also download the artifact locally and return `local_path`** (default CWD, `<task-id>.mp4`). `--open` makes the finished artifact pop up directly on the user's desktop (you are an agent, non-TTY, so without it there is only a path). You do not need to manually curl `output_url`; **do not** resubmit `+gen` just because you did not get the video (that creates a new task) |
-| Video + `--wait` | Synchronous: blocks until completion before returning, **but gives up once it passes `--timeout` (default 10m)** | `arkcli +gen ... --wait --open`, directly get `output_url` / `local_path` and pop up the finished artifact.**Raise `--timeout` first for long videos** (e.g. `--timeout 30m`): in measurement, nearly half of dreamina-seedance-2-0 requests did not finish rendering within 10m. Hitting the cap returns "the task is still running + task id", **not a failure** — keep polling with `gen get <task-id>` and **do not re-run `+gen`** |
+| Video + `--wait` | Synchronous: blocks until completion before returning, **but gives up once it passes `--timeout` (default 10m)** | `arkcli +gen ... --wait --open`, directly get `output_url` / `local_path` and pop up the finished artifact.**Raise `--timeout` first for long videos** (e.g. `--timeout 30m`): in measurement, nearly half of seedance-2.0 requests did not finish rendering within 10m. Hitting the cap returns "the task is still running + task id", **not a failure** — keep polling with `gen get <task-id>` and **do not re-run `+gen`** |
 | **Image** | **Synchronous**: directly returns `output_url` + `local_path` | `arkcli +gen ... --open` makes the image pop up directly for the user to view |
 
 > **⚠️ Behavior change (2.0)**: The default video task behavior has changed from "automatically wait for completion" to "return task_id immediately after submission". To use the old synchronous blocking behavior, explicitly add `--wait`.
 
-> **⚠️ `--wait` has a cap**: it blocks for at most `--timeout` (default 10m) and then returns. Video rendering often takes longer (measured: nearly half of dreamina-seedance-2-0 requests exceed 10m), so **pass `--timeout 30m` explicitly for long videos**. The JSON returned at the cap is a `type: timeout` error **carrying the task id** — this is **not a generation failure**, the task is still rendering server-side; keep polling with the `gen get <task-id>` from the hint and **never re-run `+gen`** (that creates a second billed task).
+> **⚠️ `--wait` has a cap**: it blocks for at most `--timeout` (default 10m) and then returns. Video rendering often takes longer (measured: nearly half of seedance-2.0 requests exceed 10m), so **pass `--timeout 30m` explicitly for long videos**. The JSON returned at the cap is a `type: timeout` error **carrying the task id** — this is **not a generation failure**, the task is still rendering server-side; keep polling with the `gen get <task-id>` from the hint and **never re-run `+gen`** (that creates a second billed task).
 
 ## Quick decision
 

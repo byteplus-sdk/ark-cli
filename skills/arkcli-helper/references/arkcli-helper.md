@@ -1,7 +1,5 @@
 # `arkcli helper` Reference
 
-> **Agent Plan Team shared package:** an administrator in a concrete Project can create a `agent-plan-team-shared-pool` profile through the interactive Helper picker. Helper can fetch the console-visible Pool Key for that Project, otherwise it uses a masked manual Key prompt. It never substitutes ordinary/seat keys and configures a concrete model without project-wide route writes. Standard personal/team Agent Plans remain supported.
-
 Read [`../SKILL.md`](../SKILL.md) first. This reference documents the BytePlus
 Helper surface and its local configuration effects.
 
@@ -10,7 +8,6 @@ Helper surface and its local configuration effects.
 ```bash
 arkcli helper
 arkcli helper list
-arkcli helper status [harness]
 arkcli helper configure <harness> \
   [--profile <profile-name>] \
   [--model <model-id>] \
@@ -22,8 +19,8 @@ arkcli helper reset <harness> \
   [--codex-profile <profile-name>]
 ```
 
-Supported harness IDs are `claude-code`, `codex`, `opencode`, `openclaw`,
-`hermes`, `pi`, and `zcode`. Claude Code supports `--claude-profile cli|desktop|all`; consult the Desktop reference before changing its native configuration. Verify clients at runtime instead of assuming:
+Supported harness IDs are `claude-code`, `codex`, `opencode`, `openclaw`, and
+`hermes`. Verify them at runtime instead of assuming:
 
 ```bash
 arkcli helper list
@@ -89,12 +86,8 @@ surface. Do not generate either `arkcli --dry-run helper ...` or
 
 ## Coding Plan Profiles
 
-Personal Agent Plan uses dedicated `RealAgentPlanPersonal` Keys; Agent Plan Team uses a Running seat Key. Ordinary Key selection cannot repair them. Personal credential export must pass the common agreement authorizer before settings writes.
-
 Accepted plan profile types are:
 
-- `agent-plan`
-- `agent-plan-team`
 - `coding-plan`
 - `coding-plan-team`
 
@@ -191,8 +184,7 @@ Platform rules:
   ownership filter and see all eligible Endpoints in the project);
 - the Endpoint must be owned by that current sub-user;
 - the Endpoint must be Running;
-- the bound foundation model must have an exact `LLM` or `Router` entry in its raw `FoundationModelTag.Domains`; missing or unmatched domains are rejected.
-- `FilterDomains`, `FilterTaskTypes`, `TaskTypes`, and `CustomizedTags` do not admit or exclude models. Multimodal text-output models use `LLM` in this taxonomy.
+- the Endpoint must explicitly support text output.
 
 Text-output multimodal Endpoints are allowed. Image-only, video-only, 3D,
 audio-only, embedding-only, and unknown-output Endpoints are excluded.
@@ -292,7 +284,7 @@ explicit confirmation before running it.
 |---|---|---|
 | Parent command cannot prompt | No interactive TTY is available. | Use `arkcli helper configure <harness> ...`. |
 | Login or session error | The selected operation needs a valid BytePlus identity. | Run `arkcli auth login`, then retry. |
-| Unsupported profile type | Helper accepts Platform, Agent Plan personal/team, and Coding Plan personal/team profiles. | Use `arkcli auth whoami --format json` for the current summary. If the user explicitly asks to switch, explain that Profile reads may synchronize remote keys and write back local key state before entering the `arkcli-profile` workflow. |
+| Unsupported profile type | Helper accepts only Platform, Coding Plan, and Coding Plan Team profiles. | Use `arkcli auth whoami --format json` for the current summary. If the user explicitly asks to switch, explain that Profile reads may synchronize remote keys and write back local key state before entering the `arkcli-profile` workflow. |
 | Missing personal Coding Plan API key | The selected personal plan profile has no usable ordinary-pool key. | Run `arkcli profile apikey refresh`; use `arkcli auth apikey` only to interactively select an ordinary key. |
 | Missing Coding Plan Team API key | No usable key was returned for a Running team seat. | Restore or assign the seat, then refresh. Do not use `auth apikey`; its ordinary pool is unrelated. |
 | No user-owned Endpoint | No eligible Endpoint belongs to the current sub-user. | Run `arkcli infer endpoint create`. |
@@ -315,3 +307,15 @@ After a successful write, report:
   wizard.
 
 Never print full API keys, tokens, or other credentials.
+
+## Claude Code Desktop
+
+Use `helper configure claude-code --claude-profile desktop` to write native configuration; use `--claude-profile all` to configure CLI and Desktop together. Reset requires an explicit `--claude-profile cli|desktop|all`. See [Desktop configuration](claude-code-desktop.md) for the full model list, native configuration, coexistence with the CLI, and reset semantics.
+
+## Configuration ownership
+
+Claude CLI and Codex require an ArkCLI write record and matching current connection, not merely an existing file, URL, key or reserved provider name. Codex stores `managed_by=arkcli`, a connection SHA-256 and before/applied snapshots beside the selected config as `.arkcli.json`. It verifies the selected provider, model, provider parameters and catalog path. Global and named profiles are independent. Older unmarked configurations remain usable but are not adopted until an explicit configure. Unrelated preferences do not invalidate detection; changed connection fields do. MCP installation alone is not model configuration.
+
+Codex reset compares before/applied/current values, restores still-managed fields and preserves later user edits and other scopes. It leaves a credential-free cleared receipt so repeated reset cannot delete preserved edits through legacy cleanup. Explicit reset of older unmarked configurations retains its existing migration rules. Active receipts contain credentials for restoration and use mode `0600`; never upload or print them. Local markers and hashes describe management provenance, not cryptographic authenticity or authorization. Desktop preparation is still separate from activation.
+
+Desktop native ownership regression: configure -> selected entry and deploymentMode=3p -> configured; URL/key/model/selection drift -> no ownership match; reset preserves later edits and other clients, restores the previous selection, and is repeatable. Invalid metadata must roll back all writes.

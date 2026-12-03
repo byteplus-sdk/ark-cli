@@ -1,9 +1,5 @@
 # Upgrade an Existing Session
 
-## Native runtime configuration
-
-`--agent '{base_agent_runtime: {...}}'` accepts a native runtime configuration object. `BaseAgentRuntime` is accepted as an outer-field alias only; nested keys, number precision, null and empty objects are preserved. Only backend-approved upgrade paths are allowed; this cannot change the base_agent engine or relax the model-only Session Fork override contract.
-
 Use `agent session upgrade` to change the model, Agent version, or runtime configuration of an **existing Session**. Updating the Agent resource does not automatically update its old Sessions; `+iterate` creates a new Session and is not a substitute. Use `session update` for title/tags only. Creation-time overrides are described in `session-files.md`.
 
 ## Command and Input
