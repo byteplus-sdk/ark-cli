@@ -111,7 +111,7 @@ If a personal `coding-plan` stored key is missing, refresh its ordinary key
 inventory and, when interactive selection is needed, use:
 
 ```bash
-arkcli profile keys refresh
+arkcli profile apikey refresh
 arkcli auth apikey
 ```
 
@@ -265,7 +265,7 @@ explicit confirmation before running it.
 | Parent command cannot prompt | No interactive TTY is available. | Use `arkcli helper configure <harness> ...`. |
 | Login or session error | The selected operation needs a valid BytePlus identity. | Run `arkcli auth login`, then retry. |
 | Unsupported profile type | Helper accepts only Platform, Coding Plan, and Coding Plan Team profiles. | Use `arkcli auth whoami --format json` for the current summary. If the user explicitly asks to switch, explain that Profile reads may synchronize remote keys and write back local key state before entering the `arkcli-profile` workflow. |
-| Missing personal Coding Plan API key | The selected personal plan profile has no usable ordinary-pool key. | Run `arkcli profile keys refresh`; use `arkcli auth apikey` only to interactively select an ordinary key. |
+| Missing personal Coding Plan API key | The selected personal plan profile has no usable ordinary-pool key. | Run `arkcli profile apikey refresh`; use `arkcli auth apikey` only to interactively select an ordinary key. |
 | Missing Coding Plan Team API key | No usable key was returned for a Running team seat. | Restore or assign the seat, then refresh. Do not use `auth apikey`; its ordinary pool is unrelated. |
 | No user-owned Endpoint | No eligible Endpoint belongs to the current sub-user. | Run `arkcli infer endpoint create`. |
 | Endpoint is not Running | The selected Endpoint cannot serve requests. | Run `arkcli infer endpoint start <endpoint-id>`. |

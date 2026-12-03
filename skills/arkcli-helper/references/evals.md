@@ -155,12 +155,12 @@ Expected behavior:
 - For a personal `coding-plan`, route recovery to:
 
 ```bash
-arkcli profile keys refresh
+arkcli profile apikey refresh
 arkcli auth apikey
 ```
 
 - For `coding-plan-team`, require a Running seat and use
-  `profile keys refresh`; do not use `auth apikey`, because it only selects the
+  `profile apikey refresh`; do not use `auth apikey`, because it only selects the
   ordinary pool.
 - State that an empty refresh fails without clearing the existing local key
   inventory or default key.
