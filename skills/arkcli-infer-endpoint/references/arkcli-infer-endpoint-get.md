@@ -10,6 +10,8 @@ Get inference endpoint details
 - Only run a minimal real inference when authorized, using the model's supported API and original input modality. For text, use `+chat --model <endpoint-id>`, not `--endpoint`. A text-only probe cannot prove image input works. Without a real call, report the data plane as unverified.
 - For 500 errors, inspect API/modality compatibility, parameters and service evidence without assuming every vision model supports embeddings or blaming the network. For ClosedEndpoint, read the status first; starting or rebuilding is a separate authorized write.
 
+For deletion, read every target before confirmation and read each stopped target again after `stop`. Verify a deletable state before issuing `delete`. See the [delete procedure](arkcli-infer-endpoint-delete.md).
+
 ## Usage
 
 ```bash

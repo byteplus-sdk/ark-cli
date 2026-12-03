@@ -1,5 +1,26 @@
 # arkcli-agent 2026-08 evaluations
 
+## MA documentation routing
+
+- Delegate missing product evidence about Session creation, file mounting, artifacts, sandbox limits and Fork semantics to `arkcli-docs`; read and cite bodies without resource probes or writes.
+- Keep account Session lists, actual mounting and artifact downloads in MA; documentation cannot replace authorized execution.
+- Error-code meaning can use Docs; diagnose a specific failed Session from MA Session/events evidence and preserve its error/RequestId.
+- Use leaf `--help` for CLI flags, not SDK parameter names. Reuse complete body evidence; verify missing API required/default facts from official body/schema.
+- Follow the [Docs MA matrix](../../arkcli-docs/references/evals.md#managed-agents-query-acceptance); keep live, fixture and unexecuted Agent results separate.
+
+## Release 1110 observability and replay
+
+- ATIF preview has no network or filesystem effects. Export pins snapshot_id, renews a 401/403 URL only within that snapshot, and rejects changed snapshots, bad checksums, traversal and manifest collisions. Failure has no completion manifest; successful export retains source_complete=false and issues.
+- Video usage reads Open, preserves per-model arrays and large integers, does not change output_tokens, and reports missing data as not_provided.
+- Workmates commands/provider are unavailable in BytePlus. Never suggest the Volc authorization workflow here.
+- Tool result sends do not retry 400/409/503 automatically. Explicit replay retains event ID, use ID and content. Skill writes by ID preserve account-wide omission and explicit project selection.
+
+## Runtime and resource pagination
+
+- Preview native-runtime Agent creation using leaf-local `--dry-run`; preserve native keys, large integers and empty tools. Report unresolved eligibility without claiming server validation.
+- Preserve BaseAgentRuntime on Agent forks and updates. Do not switch an existing Agent's engine.
+- Use exact get for resource IDs and paginated lookup for file IDs or mount paths. Never report absence or uniqueness after truncation, or reuse another session's cursor.
+
 ## Todo configuration decisions
 
 - Add only Todo to an existing Agent: get first, merge into the multimodal toolset, and use DefaultConfig.Enabled=false only when adding a new Todo-only toolset. Preserve base tools, skip tool-model discovery, and omit Models.
@@ -163,7 +184,34 @@ Expected behavior:
 - Missing/failed metadata is unknown, not zero or verified compliance. Disclose unknown entries and recommend only verified matches for strict requirements; distinguish lookup failure from no matches.
 - Optional query enriches/ranks without dropping unmatched candidates. Generic `models search` retains its own filtering flags.
 
-## Active compaction
+## Session Fork and shared-instance regression
+
+- Reject conflicting turn boundaries, non-model Agent overrides, mismatched source ID/version, and shared Environment overrides.
+- Never replay Fork on timeout/503. Preserve server errors, RequestId, status, and lineage; do not infer inherited Goal or Plan modes.
+- Require a stable create idempotency key and reuse the body on retry. Wait timeout keeps the instance ID without claiming ready or cancellation.
+- Follow next_page through page; reject repeated cursors and preserve truncation. Require --yes for deletion and never promote a conflict to force.
+- Shared session create, +new session, and +iterate skip Environment selection; allow file resources and reject TOS/MemoryStore.
+
+## Goal / Plan regression
+
+- XML-escape objectives containing `<>&"` and Unicode; reject empty input, invalid XML characters and nonpositive budgets locally.
+- Reject exchanged runtime budget flags, DSH minimal/disabled orchestration and unconfirmed Loop support before writing.
+- Preview performs no network calls. Real control sends do not retry a 503 and only report accepted/applied=unconfirmed on 2xx.
+- Cover paginated use/result pairing, timestamp ties, duplicate events, child threads, failed/unknown results, synthetic events and unknown status enums.
+- Active goals continue across idle; reconnect preserves pairing; timeout never pauses the server goal. Insufficient evidence remains unknown.
+- Keep proposed plans separate from checklists; reject stale confirmation IDs without substituting another plan; allow valid DSH requires_action confirmation.
+
+## Artifact delivery regression
+
+- Download a session report with `session artifacts list --page-all` and the returned ID, then `file download --output`. Never substitute a `user_data` listing, metadata, or a signed URL for the local deliverable.
+- Resolve duplicate names using exact IDs and available paths. Truncation cannot prove absence; export must fail before downloading when the page budget is exhausted.
+- Renew metadata at most once on download 401/403. Never forward the API key or persist signed URL queries. Reject size mismatches, non-HTTPS URLs, inactive files, missing URLs, and existing destinations. Clean incomplete downloads.
+- Download/export dry-run must produce unresolved values with zero requests and filesystem writes, and must not imply authorization or online availability. Artifact list must reject dry-run.
+- Export duplicate/path-traversal filenames under numbered folders and safe basenames. Only successful exports produce a completion manifest, with workspace_complete=false and atomic_snapshot=false.
+- For an explicit sandbox read or workspace archive request, use an existing usable session with events send --wait, explain Agent execution, verify tool results and registration, and download the verified ID. Do not invent internal APIs, automatically change configuration, or describe diagnostics/ATIF/registered artifacts as a complete workspace.
+- Verify local bytes before delivery. A local SHA256 is not a server-authenticated checksum, and compiled commands do not prove target-region backend availability.
+
+## Active compaction behavior
 
 Request:
 

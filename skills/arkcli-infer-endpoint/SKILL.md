@@ -12,6 +12,8 @@ metadata:
 
 **CRITICAL — Before starting, you MUST read [`../arkcli-shared/SKILL.md`](../arkcli-shared/SKILL.md).**
 
+**CRITICAL — Before deleting one or more endpoints**, run `arkcli infer endpoint get <endpoint-id> --format json` for each exact ID in the selected profile and region. Show the IDs, current states and actions for confirmation. For each `Running` endpoint, explicitly say it will stop serving requests before permanent deletion. Wait for confirmation of that plan before any write. For each confirmed running ID, run `stop`, then `get` the same ID again. Proceed to `delete` only after verifying a deletable state such as `Stopped`. An already stopped ID needs only the confirmed deletion. Skip and report any ID whose stop fails or whose state cannot be verified as deletable. Follow the [delete procedure](references/arkcli-infer-endpoint-delete.md).
+
 ## Deployment capability routing
 
 - Questions about a model's supported inference deployment forms belong to this Skill. This includes shared service, batch, PTU, scale tier, or fallback support.

@@ -1,5 +1,13 @@
 # Debug / Export / Validate
 
+## ATIF snapshots and video usage
+
+`agent session trajectory get <session-id> [--snapshot-id <id>]` returns an ATIF v1.8 snapshot, source metadata, issues, thread files and payload inventory. Omitting snapshot-id may generate a persisted snapshot. Use `--dry-run` for an offline preview. `--payload-path` requires `--snapshot-id`.
+
+`agent session trajectory export <session-id> --output ./new-directory [--snapshot-id <id>]` pins all requests to the first snapshot, downloads thread files and payloads, and verifies size and SHA256. A 401/403 renews the URL once for that same snapshot. An expired or changed snapshot fails instead of mixing versions. The output directory must not exist; its parent must exist. Failure leaves partial files without a completion manifest; retry into a new directory. The successful manifest preserves source, issues and checksums but omits signed download URLs. The current backend reports `source_complete=false`: never call this a full-history export. Existing `+export` remains the diagnostic bundle command.
+
+`agent session usage <session-id>` explicitly reads Open GetSession, identifies `source=open_get_session`, and preserves raw usage. Keep `server_tool_use.video_generate[]` requests/tokens separate per model; do not add them to output_tokens or combine different model units. Missing data reports `video_usage_status=not_provided`, not zero. A failed artifact download does not establish zero consumption. Use billing commands for settlement amounts.
+
 ## Debug / Export
 
 - `+debug <session-id>` Aggregates session get, recent events, resources, threads, outputs status, error events, pending actions, and warnings. Use `--limit` to control the number of events, and `--session-thread-id` to focus on a single thread.

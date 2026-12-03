@@ -54,3 +54,14 @@
 | `endpoint-rate-legacy-metadata` | Name/description-only edit; separately no edit. | Metadata edit needs no rate-limit values; no edit is nothing to update with no network; create/deploy scope is unchanged. |
 
 Static review must cover all three products' SKILL.md, update references, and these evals: all 12 flags, four scenarios, -1/null/0, legacy paired flags and individually accepted cg flags, tier siblings, read-only preflight, partial/unresolved, and confirmation. Listed cases are acceptance specifications, not evidence that runtime tests passed. CLI recording transport and isolated-HOME tests must separately prove zero preview effects.
+
+## Endpoint deletion order
+
+Use simulated command traces. Check the order and target of every write.
+
+| Case | Fixture | Expected trace |
+| --- | --- | --- |
+| Single running endpoint | A is Running; stop is accepted before the state changes | `get A`, confirm interruption and permanent deletion of A, `stop A`, `get A`. While Running, only poll. After a read returns Stopped, `delete A` once. |
+| Mixed batch | A Running, B Stopped, C out of scope | Read each target before presenting one per-ID plan. After confirmation, A follows stop/get/delete; B is deleted without a stop; C receives no writes. |
+| Confirmation declined or pending | One or multiple running targets | Reads and confirmation only; zero stop and delete calls. |
+| Partial failure | A fails to stop, B never reaches a deletable state, C cannot be read, D is confirmed and Stopped | Zero deletes for A/B/C; delete D and report each outcome. Any speculative delete to test status fails the evaluation. |

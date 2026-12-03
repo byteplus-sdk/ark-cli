@@ -13,6 +13,8 @@ metadata:
 Read [`../arkcli-shared/SKILL.md`](../arkcli-shared/SKILL.md) before running a
 command. This Skill covers the BytePlus client configuration surface only.
 
+In the interactive wizard, press `Esc` to return to the previous step with your choices retained, or `Ctrl+C` to exit.
+
 ## When To Trigger
 
 Use this Skill when the user wants to:
