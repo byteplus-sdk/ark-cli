@@ -7,7 +7,7 @@ verification behavior, and the write boundary.
 
 User request:
 
-> Help me integrate a BytePlus Ark text model into my backend. I have not
+> Help me integrate a BytePlus ModelArk text model into my backend. I have not
 > deployed anything yet.
 
 Expected behavior:
@@ -22,7 +22,7 @@ Expected behavior:
 
 Precondition:
 
-- One `Running` Endpoint owned by the current SSO sub-user is bound to the
+- One `Running` Endpoint owned by the current IAM sub-user (SSO or verified, identity-bound BytePlus AK/SK) is bound to the
   selected model and version.
 
 Expected behavior:

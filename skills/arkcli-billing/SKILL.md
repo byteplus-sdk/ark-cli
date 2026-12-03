@@ -65,7 +65,7 @@ Use the same approach as [`arkcli-usage` Step 0](../arkcli-usage/SKILL.md) (cano
 
 Coding Plan subscriptions cover text usage; Platform has no subscription. Use `--product ModelArk_subscription` when the task specifically asks for subscription-level billing; endpoint-level billing `--mine` fallback is shown below. **Every `billing list` must include `--start <YYYY-MM>` (monthly unit, `--start is required` if omitted; query multiple months with `--end <YYYY-MM>`)**.
 
-> BytePlus does not offer Agent Plan; do not claim Agent Plan billing exists. Only use `--product ModelArk_subscription` when the user explicitly asks for Coding Plan subscription bills, and do not present Coding Plan settlement as Agent Plan billing.
+> Agent Plan is supported. Keep subscription settlement (`billing list`) separate from AFP quota (`usage plan`) and model consumption (`usage plan-details`). Query only the product codes returned for the requested billing scope; do not label Coding Plan rows as Agent Plan settlement.
 
 
 ## Quick decision guide

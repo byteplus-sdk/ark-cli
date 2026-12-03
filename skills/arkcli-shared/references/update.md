@@ -8,8 +8,8 @@ The reading and writing of `update.mode`, its default, and automatic production
 gates belong to
 [`../../arkcli-config/SKILL.md`](../../arkcli-config/SKILL.md). Never infer
 active automatic consent from a discovered release or postinstall enrollment.
-The config Skill owns fresh-install pending evidence, human-command grace,
-manual-reinstall suspension, and persistent version pins.
+The config Skill owns fresh-install pending evidence, registry-latest
+reconciliation, exact-receipt rotation, and persistent version pins.
 
 Every Agent invocation in this reference must retain the
 `ARKCLI_CALLER_TYPE=ai_agent` metadata below. Besides attribution, it ensures an
@@ -70,11 +70,20 @@ arkcli update --yes
 Explicit `arkcli update` and `arkcli update --check` remain available in every
 mode. `disabled` stops only silent installation. `disabled` still allows implicit checks and version notices.
 
+After a background automatic patch update commits and releases its update locks,
+the newly installed binary silently runs bare `+connect` once. The matching
+BytePlus CDN Skills have already been staged with that version, so this reads
+the local snapshot without `--refresh`. Output goes to `update-apply.log`.
+If Agent Skill sync fails, the CLI update remains committed; inspect the log
+and retry with `arkcli +connect`.
+
 For a persistent version pin, do not only downgrade with npm. Instruct the user
 to persist `arkcli config set update.mode disabled` before installing an exact
-version. On a fresh machine, set `ARKCLI_NO_UPDATE_NOTIFIER=1` on the historical
-version install and then persist `disabled`. Manual reinstall suspends old
-automatic consent; never claim previous authority remains valid.
+version. A reinstall never reuses the old exact receipt: current latest
+preserves the mode and reissues consent for existing `automatic`, while
+non-latest persists `disabled`. Installing `@latest` does not turn `disabled`
+back into `automatic`; recover by installing latest and then explicitly setting
+automatic.
 
 `update` launches npm and is classified as `opaque_external_execution`; it
 does not support `--dry-run`. Do not invent Client Preview or bypass the
@@ -106,3 +115,12 @@ equals `latest`. Never report success after a command or verification failure.
 Do not simulate automatic updates with cron, a system service, or an Agent
 scheduled task. Never interrupt a normal business command or change its exit
 code because an update exists.
+
+
+## Installation and default entry
+
+The last successful installation selects the default command, including product/source switching and explicit downgrades. For BytePlus, use `~/.local/share/arkcli-npm/byteplus` as the npm prefix and the explicit npmjs registry. After npm succeeds, invoke the new package's `scripts/run.js` with `_install-entry --source npm --shell bash|zsh`, capture stdout, and evaluate it in the same parent-shell installation command. This explicit step also works with `--ignore-scripts`. On PowerShell, use its actual `$PROFILE` and the prefix-local `node_modules/@byteplus/ark-cli/scripts/run.js`.
+
+The managed entry lives in `.arkcli-managed` under the user bin directory, outside npm's registered bin file. It delegates to the owned npm shim or native recovery entry. Old uninstall and background update must not change the selected default. Preserve user aliases/functions; report any remaining shadowing. Record installation status, actual bare-command path, version, and compiled product separately. An agent subprocess cannot change the user's already-open parent terminal.
+
+Native Shell supports `--activate-shell bash|zsh|sh`; stdout contains only the installed CLI's activation fragment and installation logs go to stderr. The parent shell applies it within the same command. Original bare npm/curl commands retain their installation capability but do not promise immediate cross-install selection. `_install-entry` is hidden local maintenance and does not support Client Preview; never add `--dry-run`.

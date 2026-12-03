@@ -1,6 +1,6 @@
 ---
 name: arkcli-train-finetune
-description: Create, query, and manage model fine-tuning jobs in BytePlus ModelArk with ArkCLI. Use this skill for every request that names a fine-tuning job ID (`mcj-*`), including not-found diagnosis, logs, rollout trajectory, status, or lifecycle operations. Also use it for fine-tuning capability, pricing, configuration, job creation, metrics, artifact export, and deployment handoff. This skill does not manage datasets.
+description: Create, query, and manage model fine-tuning jobs in BytePlus ModelArk with ArkCLI. Use this skill for every request that names a fine-tuning job ID (`mcj-*`), including not-found diagnosis, logs, rollout trajectory, status, or lifecycle operations. Also use it for fine-tuning capability, pricing, configuration, resource-group matching, job creation, metrics, artifact export, and deployment handoff. This skill does not manage datasets.
 ---
 
 # ArkCLI Fine-Tuning for BytePlus ModelArk
@@ -8,15 +8,29 @@ description: Create, query, and manage model fine-tuning jobs in BytePlus ModelA
 First read [`../arkcli-shared/SKILL.md`](../arkcli-shared/SKILL.md) and follow its authentication, output, safety, and confirmation rules.
 Before running control-plane commands, confirm that the active profile, project, and region all belong to the intended BytePlus environment.
 
+## Execution plane and credentials
+
+- `arkcli train finetune *`, `arkcli dataset *`, and `arkcli models finetune-config *` are **control-plane**
+  commands. Authenticate with BytePlus SSO / STS via `arkcli auth status`; do not pass data-plane
+  `--api-key` or `--base-url`, which fail fast on control-plane commands.
+- An API key from `.env` is for inference data-plane calls only. It cannot create fine-tuning jobs or upload
+  training data. SFT / LoRA / DPO / RL are training jobs, not plan-model inference calls; do not route them
+  to `+chat` or `+gen`.
+- Local `--train-file` / `--validation-file` inputs are uploaded by ArkCLI to the managed BytePlus TOS; the
+  final job request uses `TosBucket` / `TosPaths`. Do not require a manual upload or pass a local path as the
+  backend data address.
+
 ## When To Trigger and Scope
 
 - Create a fine-tuning job: read [`references/create.md`](references/create.md).
 - List or filter fine-tuning jobs: read [`references/list.md`](references/list.md).
+- Download the training/validation data used by a job: read [`references/download.md`](references/download.md).
 - Retrieve, observe, or operate a specific job: read [`references/manage.md`](references/manage.md).
 - Select a step by metrics, export artifacts, and deploy: read [`references/export-deploy.md`](references/export-deploy.md).
 - Do not directly manage datasets. Accept local files, BytePlus TOS URIs, `ds-*/dsv-*` references, and model-supported presets. Use [`../arkcli-datasets/SKILL.md`](../arkcli-datasets/SKILL.md) to create or maintain Dataset resources.
 - Use `--train-dataset` for an ordinary managed Dataset with the default `Multiplier=1`; use repeatable `--train-path` for multiple references, scaling, or sampling. Each entry sets at most one of `multiplier` or `sample_count`; omitting both keeps `Multiplier=1`. Each preset must choose exactly one of `inject_multiplier` or `inject_sample_count`.
 - Orchestrate metric analysis and artifact export in this skill. For custom model details, preparation of deployable versions, and endpoint creation, follow the model registry and deployment skills.
+- When the user says "my jobs / jobs I created / submitted by me", add `--mine` to `train finetune list`; do not list the whole account and guess the creator locally.
 - Do not use the low-level API Explorer as the default entry point.
 
 Load only the reference required for the current task. Do not read every reference merely to become familiar with all commands.
@@ -75,8 +89,11 @@ BytePlus currently does not support the fine-tuning SDK. If the user requests a 
 - For manual pagination, `train finetune list --page-number` must be `>=1` and `--page-size` must be within `1-100`. For page 2 or later, a page beyond the filtered `total_count` is a parameter error; do not treat it as a valid empty page.
 - When both `train finetune metrics --from-step` and `--to-step` are present, `to-step` must be strictly greater than `from-step`. Stop on an invalid interval before querying metric names or curves.
 - `train finetune pricing --billing-method token` queries token charge items. `instance` requires the exact `--model-version` and `--type`, with hyperparameters kept consistent with job creation. Treat the hourly range as complete only when `price_complete=true`; otherwise report `missing_flavor_ids`.
+- Before using stable resources, run `train finetune resource-group list` with exactly the same model, version, customization type, and hyperparameters as create. Pass a resource-group ID to `create --resource-group` only when `allowed=true` and that item has `matched=true`; treat the ID as opaque and pass it exactly as returned. When several groups match, let the user choose.
 
 ## Guard Checklist and General Execution Rules
+
+`create` does not support local `--dry-run`. An online `--estimate` uploads both local training and validation files, so follow upload confirmation rules. Training token estimation excludes validation data. Creation still returns an empty `url` on BytePlus; do not invent a console link.
 
 1. Run `arkcli auth status` first. If authentication fails, recover through the shared skill.
 2. Run read operations directly. For file uploads, job creation, billable operations, or destructive operations, follow the confirmation rules.

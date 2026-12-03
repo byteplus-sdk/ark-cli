@@ -1,4 +1,4 @@
-# `arkcli profile keys`
+# `arkcli profile apikey`
 
 Read [`../SKILL.md`](../SKILL.md) first.
 
@@ -12,7 +12,9 @@ profile:
 | `keys refresh` | Yes | Synchronizes the profile's available API keys |
 
 `arkcli auth apikey` is a separate interactive identity-level key-selection
-flow. Do not substitute it for explicit Profile inventory management.
+flow for the ordinary API-key pool. Do not substitute it for explicit Profile
+inventory management or a Coding Plan Team seat key; `saved=true` does not
+prove that a team profile is usable.
 
 ## List keys
 
@@ -22,8 +24,8 @@ write the inventory or select/clear the local default. Masking protects output
 secrets; it does not make this operation side-effect free.
 
 ```bash
-arkcli profile keys list --format json
-arkcli profile keys list \
+arkcli profile apikey list --format json
+arkcli profile apikey list \
   --profile platform_ap-southeast-1_accountwide \
   --format json
 ```
@@ -59,14 +61,14 @@ safe selection:
 Prefer the 1-based index returned by `keys list`:
 
 ```bash
-arkcli profile keys use 2
-arkcli profile keys use 2 --profile <profile-name>
+arkcli profile apikey use 2
+arkcli profile apikey use 2 --profile <profile-name>
 ```
 
 A complete, unmasked key is also accepted for compatibility:
 
 ```bash
-arkcli profile keys use <complete-api-key>
+arkcli profile apikey use <complete-api-key>
 ```
 
 The selected key must already exist in the profile's available-key inventory.
@@ -75,9 +77,11 @@ and masked `new_default`.
 
 ## Refresh keys
 
+Key lookup uses the target profile's raw project scope, never its display label. Team account-wide scope resolves to the `default` project; concrete project scope is preserved. Missing/non-Running seats and empty seat Keys fail without using the ordinary Key pool. Shared-package Keys remain manual and cannot be refreshed from a pool.
+
 ```bash
-arkcli profile keys refresh
-arkcli profile keys refresh --profile <profile-name>
+arkcli profile apikey refresh
+arkcli profile apikey refresh --profile <profile-name>
 ```
 
 Refresh uses the target profile's BytePlus identity and the key source required
@@ -87,9 +91,14 @@ by its type:
 |---|---|
 | `platform` | Platform API key inventory |
 | `coding-plan` | Platform API key inventory used by personal Coding Plan |
-| `coding-plan-team` | API key associated with the assigned Coding Plan Team seat |
+| `agent-plan` | Dedicated active API Keys with scene `RealAgentPlanPersonal`; never ordinary keys |
+| `agent-plan-team` | `GetSeatInfo.Result.ApiKey` from the assigned Running Agent Plan Team seat (`Scene=agent_plan_enterprise`) |
+| `coding-plan-team` | `GetSeatInfo.Result.ApiKey` from the assigned Running Coding Plan Team seat |
 
 It does not rotate, create, or revoke a backend key.
+If the applicable source returns zero usable keys, refresh fails and preserves
+the existing local available-key inventory and default key. It must not report
+success or clear local keys from an empty response.
 
 Example output:
 
@@ -113,7 +122,15 @@ Example output:
 - `ARK_API_KEY` or `--api-key` overrides the stored default: remove the runtime
   override if it is unintended; refreshing the profile does not override it.
 - Coding Plan Team seat unavailable: restore or assign the seat before
-  refreshing the team profile.
+  refreshing the team profile. Do not use `auth apikey`; the ordinary pool is
+  unrelated to the seat key.
+- Ordinary key inventory empty: a real TTY login can ask whether to create one
+  all-resource key. Only explicit confirmation permits one creation followed
+  by at most three read-only status checks; non-interactive execution and
+  refusal perform no mutation. Manual recovery uses the BytePlus ARK ordinary
+  API-key management page.
+- Applicable remote source returns no usable key: refresh reports a
+  type-specific error and preserves the local keys.
 - Key lacks resource permission: select or create a backend key with the
   required permission. Refresh alone cannot grant access.
 - Key removed remotely: refresh, inspect the new numbered list, and explicitly

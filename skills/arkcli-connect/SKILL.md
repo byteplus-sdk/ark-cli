@@ -15,10 +15,7 @@ Before using this Skill, read
 product-isolation rules.
 
 `arkcli +connect` copies the Skills available to the current BytePlus build into
-supported local AI agent directories. Internal builds may embed Skills. Public
-npm builds download their reviewed English Skills from the package manifest,
-with CDN as primary and GitHub Release as fallback. Installation is local and
-does not require BytePlus authentication.
+supported local AI agent directories. Internal builds may embed Skills. Public npm packages include the reviewed English Skills in the platform dependency. Run `arkcli +connect` to sync them to an agent.
 
 ## When To Trigger
 
@@ -136,14 +133,10 @@ arkcli +connect list
 
 ## BytePlus `--refresh`
 
-Delivery mode depends on the build:
-
-- public npm BytePlus: refresh the package-local Skill tree from CDN primary,
-  then GitHub Release fallback when configured;
-- internal BytePlus: report embedded mode and continue with the embedded tree.
-
-Do not guess. Report the source printed by the CLI, such as `cdn`, `github`, or
-`embedded`, and never claim a successful download for an embedded build.
+A public npm install verifies the local platform Skills against the running CLI.
+Missing or damaged files are restored from the same platform package and exact
+version on npm. A native install uses its release manifest. Embedded builds
+sync the compiled snapshot.
 
 ## Uninstall guard
 
@@ -159,19 +152,10 @@ Always:
 4. obtain explicit confirmation for prefix purge;
 5. execute the exact confirmed command.
 
-## Automatic package setup
+## Public npm installation
 
-The package post-install script can run `+connect` automatically when it has
-an interactive controlling terminal. It silently skips CI, non-interactive
-sessions, unsupported platforms, or missing binaries. Set
-`ARKCLI_SKIP_POSTINSTALL=1` before package installation to disable automatic
-connection.
-
-Automatic post-install always uses the same authoritative-catalog transaction
-and never enables `--purge-prefix`. It is non-blocking for package installation.
-On success, its compact summary reports the unique target count and the
-representative agent names without per-target path progress. A filesystem or
-connection failure does not imply a BytePlus authentication failure.
+After installing the npm package, run `arkcli +connect` when you want to
+install the packaged Skills into an agent. The package has no install hook.
 
 ## Guard Checklist
 

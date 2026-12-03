@@ -1,7 +1,7 @@
 ---
 name: arkcli-api-explorer
 version: 0.2.0
-description: "Inspect and invoke Ark CLI registered actions for BytePlus contract validation or low-level fallback. Use only after confirming that no stable product command covers the request, or when the user explicitly asks about an action, operation, registry entry, `unknown action` error, or exact `--params` payload."
+description: Inspect or invoke locally registered BytePlus ArkCLI actions when product commands cannot cover a task. Use for registry errors or exact raw payloads. Public catalogs and OpenAPI schemas use arkcli-docs.
 metadata:
   requires:
     bins: ["arkcli"]
@@ -31,6 +31,10 @@ Raw API Explorer is the final fallback, not the default command path.
 
 ## When NOT To Trigger
 
+- Public API catalogs, identifiers, OpenAPI schemas or required request fields
+  belong to [`arkcli-docs`](../arkcli-docs/SKILL.md) and `docs apis list/spec`.
+  `api --list` only lists locally compiled actions, not the public API catalog
+  or complete OpenAPI schemas.
 - A stable product command or workflow covers the goal, including model
   discovery, generation, deployment, Endpoint management, usage, profile, or
   billing.
@@ -89,13 +93,18 @@ arkcli api <registered-action> --params '<json-object>' --dry-run
 Example of a data-plane fallback without a dedicated product command:
 
 ```bash
+# Text embeddings (/embeddings); discover the versioned model id first:
+#   arkcli models list --modality embed
 arkcli api arkruntime.create_embeddings \
-  --params '{"model":"<embedding-model-id>","input":"BytePlus Ark"}' \
+  --params '{"model":"<text-embedding-model-id>","input":"BytePlus ModelArk"}' \
   --transform 'data.0.embedding'
 ```
 
-Replace the model placeholder with an ID available to the active BytePlus
-profile.
+Replace the model placeholder with a versioned ID available to the active
+BytePlus profile (not a display name or bare family name). Vision/multimodal
+embedding models (e.g. `skylark-embedding-vision-*`) cannot use this action:
+they return 400 "does not support this api" and must go through
+`arkruntime.create_multimodal_embeddings` (`/embeddings/multimodal`).
 
 ## Authentication and verification
 

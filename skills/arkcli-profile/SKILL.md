@@ -1,7 +1,7 @@
 ---
 name: arkcli-profile
 version: 0.2.1
-description: "Manage product-isolated BytePlus profiles: inspect and select profiles, create supported profile types, re-select project scope, synchronize API keys and Coding Plan models, and choose default resources."
+description: "Manage product-isolated BytePlus profiles: inspect and select profiles, create supported profile types, re-select project scope, synchronize API keys and Agent Plan / Coding Plan models, and choose default resources."
 metadata:
   requires:
     bins: ["arkcli"]
@@ -23,13 +23,23 @@ A profile is a local BytePlus configuration slice that binds a profile type,
 the fixed BytePlus Region, project scope, identity, API keys, and default
 resources. Selecting a profile does not switch product or tenant.
 
+## Distinguish inspection from management
+
+- A read-only check of identity, default-resource visibility or credential compatibility is not Profile management, even when the user supplies a profile name or type. Load the Auth and Resources Skills and hand off to them. Missing information does not authorize `profile show/list/keys list`.
+- Before invoking `show/list/keys list` for an explicit Profile management task, send user-visible text stating both effects: online synchronization with the remote API key source, and possible writeback to local key inventory or the default key. For example: "This management query may synchronize remote API keys online and write back local key inventory or the default key."
+- Saying "I will explain" is only a plan. Tool descriptions, private reasoning and the final answer after execution do not replace this disclosure. Do not describe these management queries as purely read-only or claim that local keys were unchanged without evidence.
+
 ## Supported profile types
 
 | Type | Purpose |
 |---|---|
 | `platform` | Pay-as-you-go Platform Endpoint and inference usage. |
+| `agent-plan` | Personal Agent Plan, using its dedicated API Key. |
+| `agent-plan-team` | Agent Plan Team, using the assigned Running seat's API Key. |
 | `coding-plan` | Personal Coding Plan usage. |
 | `coding-plan-team` | Coding Plan Team usage through an assigned seat. |
+
+Shared-package profiles use `agent-plan-team-shared-pool`, created only through the interactive Helper manual-Key flow with administrator permission, an active shared package and a concrete project. Existing shared-package profiles can be selected and inspected, but ordinary/seat Key refresh cannot repair them.
 
 Do not suggest another profile type. The BytePlus Region is fixed to
 `ap-southeast-1`.
@@ -92,7 +102,7 @@ existing platform profile
   |
   +-- create a fresh platform profile for the selected project
   |
-  +-- refresh Coding Plan subscription and team-seat profiles
+  +-- refresh Agent Plan / Coding Plan subscription and team-seat profiles
         |
         +-- update or create profiles available in the new project
         +-- remove profiles not available in the new project
@@ -109,12 +119,12 @@ positional project name, it loads the selectable BytePlus projects and includes
 | `arkcli profile list` | List local profiles and identify the default. |
 | `arkcli profile show [profile]` | Show one profile with masked secrets and the derived data-plane URL. |
 | `arkcli profile use [profile]` | Change the local default profile. |
-| `arkcli profile create` | Create `platform`, `coding-plan`, or `coding-plan-team`. |
+| `arkcli profile create` | Create any supported type: `platform`, `agent-plan`, `agent-plan-team`, `coding-plan`, `coding-plan-team`. |
 | `arkcli profile delete <profile>` | Delete a local profile; use `--yes` only after confirmation. |
 | `arkcli profile rename <profile> --to <display-name>` | Change only the display label, not the internal profile key. |
-| `arkcli profile project [<project-name>]` | Replace the Platform project slice and refresh Coding Plan profiles. |
-| `arkcli profile keys list|use|refresh` | Inspect, select, or synchronize profile API keys. |
-| `arkcli profile models list|refresh` | Inspect or refresh Coding Plan model defaults. |
+| `arkcli profile project [<project-name>]` | Replace the Platform project slice and refresh Agent Plan / Coding Plan profiles. |
+| `arkcli profile apikey list|use|refresh` | Inspect, select, or synchronize the profile-specific ordinary or team-seat API key source; an empty refresh fails without clearing local keys. |
+| `arkcli profile models list|refresh` | Inspect or refresh Agent Plan / Coding Plan model defaults. |
 | `arkcli profile set-default <id>` | Save a default resource for one modality. |
 
 ## Guard Checklist
@@ -139,9 +149,13 @@ positional project name, it loads the selectable BytePlus projects and includes
    impact and obtain confirmation.
 4. Before `use`, `rename`, `keys use`, `keys refresh`, `models refresh`, or
    `set-default`, state the target profile.
-5. Use `--plan-tier lite|pro` only for a personal `coding-plan` profile when
-   the user explicitly needs to override subscription detection.
-6. Do not edit `~/.arkcli-bp/` or `config.yaml` directly.
+5. Override personal subscription detection with `--plan-tier` only when explicitly requested: small/medium/large/max for `agent-plan`, lite/pro for `coding-plan`.
+6. For `agent-plan`, use the dedicated `RealAgentPlanPersonal` API Key source; for `agent-plan-team`, use the assigned Running seat Key. Never substitute an ordinary Key. Personal Plan credential export requires the common agreement gate; do not bypass it with a headless environment override.
+7. Do not edit `~/.arkcli-bp/` or `config.yaml` directly.
+8. Treat API-key sources as profile-specific: `platform` and personal
+   `coding-plan` use the ordinary pool; `coding-plan-team` uses a Running
+   seat's key. `auth apikey` only selects from the ordinary pool and cannot
+   repair a team profile.
 
 ## References
 
