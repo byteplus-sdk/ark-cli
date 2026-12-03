@@ -1,7 +1,7 @@
 ---
 name: arkcli-infer-endpoint
-version: 1.3.0
-description: "arkcli inference endpoint capability and lifecycle management: query model deployment forms with `arkcli infer endpoint capability get`, or get, list, start, stop, delete, and update existing Endpoints. Trigger for questions about shared service, batch, PTU, scale tier, fallback, supported inference methods, and whether a foundation/custom model can be deployed. Anti-trigger: creation intent routes to arkcli-deploy (`+deploy`) unless the user explicitly requests raw CRUD."
+version: 1.4.0
+description: "arkcli inference endpoint capability and lifecycle management: query model deployment forms with `arkcli infer endpoint capability get`, or get, list, start, stop, delete, and update existing Endpoints. Trigger for text RPM/TPM and Fast/Flex TPM, image IPM, video task concurrency/RPM including 4K, audio concurrency/RPM, or removing Endpoint rate-limit overrides. Also trigger for shared service, batch, PTU, scale tier, fallback, supported inference methods, and whether a foundation/custom model can be deployed. Anti-trigger: creation intent routes to arkcli-deploy (`+deploy`) unless the user explicitly requests raw CRUD."
 metadata:
   requires:
     bins: ["arkcli"]
@@ -56,6 +56,16 @@ For detailed behavior, see [`references/arkcli-infer-endpoint-list.md`](referenc
 **Routing decision**: As long as the user's intent is to "create / add / set up an endpoint / access point" or "deploy / launch a model" (regardless of whether the wording is create or deploy), always route to `+deploy` ([arkcli-deploy](../arkcli-deploy/SKILL.md)). Use `infer endpoint create` **only** when the user explicitly needs to bypass workflow guardrails, run scripting / CI, or needs predictable raw CRUD behavior without guardrails.
 
 **Exception**: If the target is a voice model (TTS / ASR / podcast / dubbing / voice / real-time voice interaction), do not enter this skill just because the user said "create endpoint". arkcli currently only supports discovering voice models through `models search`; it does not support Endpoint creation for voice models.
+
+## Rate-limit editing for existing Endpoints
+
+To edit or remove text RPM/TPM, Fast/Flex TPM, image IPM, video task concurrency/create RPM (including 4K), or audio concurrency/RPM on an **existing** Endpoint, stay in this Skill and read the [update reference](references/arkcli-infer-endpoint-update.md). This is a management operation, not creation or inference. Editing limits on an existing audio Endpoint does not change the existing voice-model create/deploy restriction.
+
+- Choose a field group from the actual binding and authoritative model type/capabilities. Never infer modality from a model name, brand, or Endpoint name; do not mix groups for different model types.
+- Every rate-limit input is an integer `>= -1`. `0` is an explicit zero; `-1` removes only that Endpoint dimension's override, not the global model quota, eligibility, or permissions. There is no dedicated disable switch.
+- Legacy `--rpm` / `--tpm` remain paired; the two legacy video `--cg-*` flags remain individually accepted. For a tier-only edit, the CLI reads the current Endpoint and preserves unspecified RPM/TPM and tier siblings; never invent `0` or `-1` for retained fields.
+- For preview-only requests, run leaf-local update `--dry-run` without online discovery first. Read the partial `preview.v1` workflow and `unresolved`; this is not server validation. Real rate-limit updates add read-only model metadata/quota preflight; do not bypass failures or unknown limits.
+- Show the target, final values, retained/removed dimensions, and unknowns; obtain explicit confirmation in this round before removing `--dry-run` and executing. A successful preview is not write authorization; never add `--yes` automatically.
 
 ## Command overview
 

@@ -1,5 +1,7 @@
 # `arkcli profile create`
 
+> **Agent Plan Team shared package:** use `profile create --type agent-plan-team-shared-pool --project <project> --default-api-key <pool-key>` or the interactive `arkcli helper` picker. Use a concrete Project and the administrator-distributed Pool Key; never replace it with ordinary or seat Key pools. Helper can read an administrator's console-visible Pool Key; missing or ambiguous keys fall back to the masked manual prompt. Regular personal/team Agent Plan creation remains supported.
+
 Read [`../SKILL.md`](../SKILL.md) first.
 
 Profile creation writes local BytePlus configuration and may query the control
@@ -11,8 +13,11 @@ does not replace BytePlus SSO.
 | Type | Requirements |
 |---|---|
 | `platform` | A BytePlus identity; an API key is optional at creation time. |
+| `agent-plan` | Active personal Agent Plan; dedicated API Key, not an ordinary pool Key. |
+| `agent-plan-team` | Assigned Running Agent Plan Team seat; use its seat-specific Key. |
 | `coding-plan` | An active personal Coding Plan subscription, detected automatically unless `--plan-tier` is supplied. |
 | `coding-plan-team` | An active Coding Plan Team seat. |
+| `agent-plan-team-shared-pool` | A concrete Project and administrator-distributed Pool API Key; no seat tier. |
 
 No other profile type is supported by the BytePlus build.
 
@@ -60,7 +65,7 @@ The Region is fixed to `ap-southeast-1`; it normally does not need to be passed.
 | `--name` | No | Internal profile name; otherwise Ark CLI derives one. |
 | `--default-api-key` | No | API key to bind as the profile default. |
 | `--owner-trn` | No | Optional owner TRN; normally left empty for identity self-healing. |
-| `--plan-tier` | No | Personal Coding Plan override: `lite` or `pro`. |
+| `--plan-tier` | No | Personal subscription override only: Agent Plan `small/medium/large/max`, Coding Plan `lite/pro`. |
 | `--set-default` | No | Make the new profile the local default. |
 | `--no-interactive` | No | Disable prompts and fail on missing required input. |
 

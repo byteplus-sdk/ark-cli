@@ -1,5 +1,7 @@
 # usage plan
 
+> **Agent Plan Team shared package:** use `--plan agent-plan-team --type agent-plan-team-shared-pool` (the legacy `--product agent-plan-team-shared-pool` remains accepted). The CLI resolves the project-wide `BizInfo=shared` shadow seat through `ListSeatInfos`, then calls `GetSeatAFPUsage`. Only the `monthly` period is presented. Shared packages are administrator-only: automatic discovery and `--all` omit the row for non-admins, and an explicit shared-package request returns `access_denied` instead of relying on backend read permissions.
+
 > **Prerequisite:** Read [`../arkcli-shared/SKILL.md`](../../arkcli-shared/SKILL.md) first to understand authentication, global parameters, and safety rules.
 
 > **Difference from `stats` / `billing`:**
@@ -37,8 +39,10 @@ arkcli usage plan --product coding-plan-team --seat seat-001
 | Parameter | Required | Type | Description |
 |------|------|------|------|
 | `--product` | No | string | Explicit product ID: `coding-plan` / `coding-plan-team`; omitted means automatic subscription discovery |
+| `--plan` | No | string | PRD-compatible alias of `--product`; mutually exclusive with `--product` |
 | `--all` | No | bool | Force both products, including unsubscribed buckets. **Mutually exclusive with `--product`** |
 | `--seat` | No | string | Team product only. Omitted: service calls `GetSeatInfo` to find caller seat; provided: skip RPC and use this SeatID (admin view) |
+| `--seat-ids` | No | string | PRD-compatible alias of `--seat`; mutually exclusive with `--seat`. Accepts exactly one SeatID because `usage plan` queries one seat at a time |
 | `--render` | No | bool | Print only the human-readable quota card, never JSON. Uses color on a TTY and plain Unicode bars in pipes; cannot be combined with explicit `--format` or `--transform` |
 
 ## Default behavior (no `--product` / `--all`)

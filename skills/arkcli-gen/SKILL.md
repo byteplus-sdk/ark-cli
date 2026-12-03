@@ -85,6 +85,7 @@ arkcli resources list --modality video   # or image
 ```
 
 - **Platform differences (`resources list` already routes automatically by profile; just read items)**:
+  - `agent-plan`, `agent-plan-team`, and shared-package profiles -> items are directly callable Plan model names. New profiles seed visual defaults from their catalog; existing profiles without a default can select the first confirmed matching model for that execution without saving it. Missing capability metadata is not evidence of text-only support; inspect the catalog or explicitly supply a verified model and modality.
   - `platform` profile → items are **inference endpoints (EPs)** (`ep-xxx`), and each EP binds a model internally.
   - `coding-plan` profile → It does not contain vision models itself. `+gen image/video` automatically uses the platform data plane, and **`--model` must explicitly pass an EP on platform**.
 - `is_default: true` marks the current default for this modality. Prefer it when the user does not specify one.

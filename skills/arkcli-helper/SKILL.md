@@ -1,7 +1,7 @@
 ---
 name: arkcli-helper
 version: 0.1.2
-description: "Configure an IDE, editor, or supported local coding agent for BytePlus Platform, Coding Plan, or Coding Plan Team: use arkcli helper configure to connect Claude Code, Claude Code Desktop, Codex, OpenCode, OpenClaw, Hermes, Pi, or ZCode to a model/provider or Endpoint, helper list to inspect support, and helper reset for safe rollback. Prefer arkcli-helper over arkcli-auth or arkcli-config when the user's goal is wiring a model into a local coding client, even if profile or API-key setup is also mentioned. MCP injection and unsupported clients are outside the BytePlus Helper surface."
+description: "Configure an IDE, editor, or supported local coding agent for BytePlus Platform, Agent Plan, Coding Plan, or their team and shared-package variants: use arkcli helper configure to connect Claude Code, Claude Code Desktop, Codex, OpenCode, OpenClaw, Hermes, Pi, or ZCode to a model/provider or Endpoint, helper list to inspect support, and helper reset for safe rollback. Prefer arkcli-helper over arkcli-auth or arkcli-config when the user's goal is wiring a model into a local coding client, even if profile or API-key setup is also mentioned. MCP injection and unsupported clients are outside the BytePlus Helper surface."
 metadata:
   requires:
     bins: ["arkcli"]
@@ -23,7 +23,7 @@ Use this Skill when the user wants to:
 - discover which local AI coding clients BytePlus Helper supports;
 - configure Claude Code, Claude Code Desktop, Codex, OpenCode, OpenClaw, Hermes, Pi, or ZCode;
 - connect a client to a BytePlus Platform Endpoint;
-- configure a client from a `coding-plan` or `coding-plan-team` profile;
+- configure a client from a personal/team Agent Plan, Coding Plan, or shared-package profile;
 - inspect or remove configuration previously managed by arkcli;
 - choose Codex profile scope versus global scope.
 
@@ -57,6 +57,9 @@ Each time a user starts the interactive `arkcli helper` wizard, it checks for a 
 Supported profile types:
 
 - `platform`
+- `agent-plan`
+- `agent-plan-team`
+- `agent-plan-team-shared-pool`
 - `coding-plan`
 - `coding-plan-team`
 
@@ -129,7 +132,7 @@ request
 ## Configuration Contract
 
 - `platform`: `--endpoint <endpoint-id>` is required and `--model` is invalid.
-- `coding-plan` or `coding-plan-team`: `--endpoint` is invalid. `--model` is
+- Agent Plan personal/team/shared-package or Coding Plan personal/team: `--endpoint` is invalid. `--model` is
   optional; concrete choices come from the plan's VirtualModelID catalog. When
   omitted, arkcli prefers the direct ModelName matching the current route and
   otherwise uses `ark-code-latest` or the first direct model available.
@@ -170,8 +173,7 @@ letters, digits, underscores, or hyphens.
 
 ## Guard Checklist
 
-- [ ] The requested profile is `platform`, `coding-plan`, or
-      `coding-plan-team`.
+- [ ] The requested profile is Platform, personal/team Agent Plan, Coding Plan, or an administrator's concrete-Project shared-package profile.
 - [ ] The harness appears in `arkcli helper list`.
 - [ ] Platform uses `--endpoint`; plan profiles use optional `--model`.
 - [ ] The target profile, model or Endpoint, Codex scope, and settings paths
@@ -191,8 +193,8 @@ letters, digits, underscores, or hyphens.
   [`arkcli-profile`](../arkcli-profile/SKILL.md).
 - Missing stored API key: first run `arkcli profile apikey refresh`. For a
   personal `coding-plan`, `auth apikey` can select from the ordinary pool; for
-  `coding-plan-team`, the key must come from a Running seat and the ordinary
-  pool cannot repair it. An empty refresh preserves existing local keys.
+  either team Plan, the key must come from the selected identity's Running seat and the ordinary
+  pool cannot repair it. Personal Agent Plan requires its dedicated Key. Shared packages retain their Pool Key; never refresh them from ordinary or user-seat pools. An empty refresh preserves existing local keys and Helper stops without writing client configuration.
 - No eligible Platform Endpoint: create one with
   `arkcli infer endpoint create`; start a stopped one with
   `arkcli infer endpoint start <endpoint-id>`.

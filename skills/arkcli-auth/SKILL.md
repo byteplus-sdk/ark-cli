@@ -48,6 +48,8 @@ inventory. Before using `arkcli profile apikey list`, explain that it may synchr
 remote keys and write back the local key inventory or default key;
 masked output does not make the Profile operation side-effect free.
 
+`--env stg` selects STG for both control-plane and derived data-plane URLs, including Plan and Anthropic endpoints. Keep the environment consistent across login, refresh, execution and Helper; an explicit data-plane Base URL still takes precedence.
+
 ## Execution order
 
 **Pending authorization takes precedence over starting another login.** If this turn or the user supplies a previous `stage=authorize_pending` and the user has neither completed authorization nor returned a code, wait. Do not rerun any `auth login`, `config init`, or the original business command. One read-only `auth status` check is allowed: resume if the required valid credentials already exist; `logged_in=false` alone does not establish that the pending session expired or disappeared, so keep waiting. Restart Phase 1 only after an explicit CLI session-expired/missing error or an explicit user request to restart login.
@@ -159,6 +161,7 @@ default key.
 
 - Inspect the current selected key through the masked `ark_api_key` field in
   `arkcli auth status --format json`.
+- Personal `agent-plan` uses the dedicated `RealAgentPlanPersonal` Key pool; `agent-plan-team` uses its assigned Running seat Key. Ordinary `auth apikey` or ordinary-key creation cannot repair these. Login discovers both Agent Plan types alongside Coding Plan, with BytePlus identity and URLs only.
 - API-key sources are profile-specific: `platform` and personal `coding-plan`
   profiles use the ordinary API-key pool; `coding-plan-team` uses the key from
   a Running seat returned by `GetSeatInfo.Result.ApiKey`.

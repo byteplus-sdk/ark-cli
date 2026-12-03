@@ -68,6 +68,8 @@ or secret key.
 
 ## API-key provisioning after login
 
+Login discovers Agent Plan and Coding Plan personal/team subscriptions. `agent-plan` uses dedicated `RealAgentPlanPersonal` Keys; `agent-plan-team` uses a Running seat (`Scene=agent_plan_enterprise`). Ordinary `auth apikey` does not select or repair those Keys. Missing Plan credentials must remain isolated from the ordinary pool.
+
 Login resolves API keys by profile type. `platform` and personal `coding-plan`
 profiles use the ordinary API-key pool; `coding-plan-team` profiles use the key
 returned by a Running seat through `GetSeatInfo.Result.ApiKey`.

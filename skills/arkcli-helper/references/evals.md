@@ -1,5 +1,15 @@
 # Evaluation Cases
 
+## Agent Plan configuration and key isolation
+
+- Configure OpenCode from a named `agent-plan` profile: use its dedicated Key and verified direct text ModelName, disclose the settings write and confirm first.
+- Configure Hermes from `agent-plan-team`: use the current Running seat's Key, not an ordinary Key; no domestic service configuration.
+- Missing dedicated/seat Key: route to profile-specific refresh, do not claim ordinary `auth apikey` fixes it.
+- Personal agreement required/unavailable: stop before Agent configuration writes; do not inject headless agreement overrides.
+- Shared-package profile: select the Helper creation row only for an administrator in a concrete project with an active package; enter the manually provided Key through masked input. Never fetch an ordinary or normal seat Key as a substitute.
+- Account-wide or non-admin shared-package setup: refuse without writing client settings or creating the profile.
+
+
 Use these cases to verify BytePlus Helper routing, product boundaries, and
 write safety.
 

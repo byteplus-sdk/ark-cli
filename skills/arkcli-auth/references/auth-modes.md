@@ -50,6 +50,8 @@ rotation or team-seat management.
 
 Key sources and empty-result handling are profile-specific:
 
+- Personal `agent-plan` uses dedicated active Keys with scene `RealAgentPlanPersonal`; `agent-plan-team` uses the assigned Running seat Key with scene `agent_plan_enterprise`. Ordinary Key selection/creation cannot repair them.
+
 - `platform` and personal `coding-plan` use ordinary `ListApiKeys` followed by
   `GetRawApiKey` for Active entries. In a real TTY login, an empty pool may be
   created only after explicit confirmation, with one mutation and at most
