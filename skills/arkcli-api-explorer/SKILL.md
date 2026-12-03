@@ -96,7 +96,7 @@ Example of a data-plane fallback without a dedicated product command:
 # Text embeddings (/embeddings); discover the versioned model id first:
 #   arkcli models list --modality embed
 arkcli api arkruntime.create_embeddings \
-  --params '{"model":"<text-embedding-model-id>","input":"BytePlus Ark"}' \
+  --params '{"model":"<text-embedding-model-id>","input":"BytePlus ModelArk"}' \
   --transform 'data.0.embedding'
 ```
 

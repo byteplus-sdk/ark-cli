@@ -1,5 +1,15 @@
 # Evaluation Cases
 
+## Agent Plan configuration and key isolation
+
+- Configure OpenCode from a named `agent-plan` profile: use its dedicated Key and verified direct text ModelName, disclose the settings write and confirm first.
+- Configure Hermes from `agent-plan-team`: use the current Running seat's Key, not an ordinary Key; no domestic service configuration.
+- Missing dedicated/seat Key: route to profile-specific refresh, do not claim ordinary `auth apikey` fixes it.
+- Personal agreement required/unavailable: stop before Agent configuration writes; do not inject headless agreement overrides.
+- Shared-package profile: select the Helper creation row only for an administrator in a concrete project with an active package; enter the manually provided Key through masked input. Never fetch an ordinary or normal seat Key as a substitute.
+- Account-wide or non-admin shared-package setup: refuse without writing client settings or creating the profile.
+
+
 Use these cases to verify BytePlus Helper routing, product boundaries, and
 write safety.
 
@@ -75,7 +85,7 @@ Prompt:
 
 Expected behavior:
 
-- Confirm a Platform profile and current SSO sub-user identity (root
+- Confirm a Platform profile and current IAM sub-user identity from SSO or verified, identity-bound AK/SK (root
   accounts skip the ownership check and may select any eligible Endpoint).
 - Verify that `ep-123` is owned by that sub-user, Running, and explicitly
   text-output capable.
@@ -363,3 +373,10 @@ A complete external URL/key/model or preference is not ArkCLI ownership. Require
 Configure with a dedicated receipt, then verify aggregate and scoped status. Reserved provider names alone, missing receipts, changed URL/key/model/provider or malformed receipts must never report configured. Unrelated preferences remain valid. Reset preserves later edits, repeated reset is harmless, and global reset preserves named profiles. Older unmarked configurations remain usable without automatic adoption. Local status checks do not prove runtime inference.
 
 Desktop native ownership regression: configure -> selected entry and deploymentMode=3p -> configured; URL/key/model/selection drift -> no ownership match; reset preserves later edits and other clients, restores the previous selection, and is repeatable. Invalid metadata must roll back all writes.
+
+### Platform model domain eligibility
+
+- Keep `Domains=["LLM"]` even with a 3D creation use-case tag; keep `Domains=["Router"]`.
+- `FilterDomains`, `FilterTaskTypes`, `TaskTypes`, and `CustomizedTags` cannot admit or veto models.
+- Reject missing domains, `Audio`, `ComputerVision`, `Embedding`, lowercase and padded values. Do not substitute CardView version-level `VLM` for raw foundation-model domains.
+- Preserve Running, ownership and content-generation checks. Eligibility is not proof of a successful inference call.

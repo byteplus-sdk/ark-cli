@@ -85,7 +85,7 @@ Select rule:
 - If the user explicitly requests a model family, narrow candidates with `--name <keyword>`:
 
 ```bash
-arkcli agent model list --name doubao-seed-2-0-pro --format json
+arkcli agent model list --name seed-2-0-pro --format json
 ```
 
 - Need troubleshooting or confirmation why a model is not selectable,Add `--include-all`,View `agent_support=false` entry.

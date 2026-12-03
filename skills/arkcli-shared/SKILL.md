@@ -75,7 +75,7 @@ does not consume data-plane overrides fails fast, so do not treat them as univer
 
 | Capability | Plane | Credential | Constraint |
 |---|---|---|---|
-| Model catalog, Endpoint, custom model, Dataset, fine-tuning, usage/billing management | **Control plane** | BytePlus SSO-derived STS (`arkcli auth status` / `auth login`) | Does not consume `--api-key` / `--base-url`; an API key from `.env` is for inference only |
+| Model catalog, Endpoint, custom model, Dataset, fine-tuning, usage/billing management | **Control plane** | BytePlus SSO-derived STS or explicitly configured AK/SK (`arkcli auth status` / `auth login`) | Does not consume `--api-key` / `--base-url`; an API key from `.env` is for inference only |
 | `+chat` / `+gen` / `+understand` / Managed Agent session and files / raw runtime calls | **Data plane** | Profile API key, plan seat key, or explicit `--api-key` (with `--base-url` when required) | Inference/session only; do not use it to change control-plane resources |
 
 Fine-tuning is a control-plane workflow, not a plan-model inference call. `train finetune create` rejects
@@ -137,8 +137,10 @@ and `arkcli update ...`, check authentication before a remote business command.
 
 1. Run `arkcli auth status --format json`.
 2. If the session is valid, continue the original task.
-3. If the session is missing or expired, tell the user that BytePlus SSO is
-   starting, then run `arkcli auth login`.
+3. Recover the selected method. For SSO, tell the user before starting
+   `arkcli auth login`. For explicit AK/SK intent, use `arkcli auth login aksk`
+   and the owning authentication Skill's safe input/confirmation rules. A
+   successful login removes the other method; never switch methods implicitly.
 4. In a non-browser or non-interactive environment, use the two-phase flow:
 
 ```bash
@@ -161,8 +163,8 @@ creation, or Managed Agent creation, run:
 arkcli auth status --format json
 ```
 
-Read `byteplus_sso.identity.verified` before executing one of these billable
-writes:
+Read `byteplus_sso.identity.verified` for SSO, or
+`account_verification.verified` for AK/SK, before these billable writes:
 
 - `true`: continue.
 - `false`: stop, send the user to

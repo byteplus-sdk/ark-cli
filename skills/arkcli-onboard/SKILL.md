@@ -1,14 +1,14 @@
 ---
 name: arkcli-onboard
 version: 0.2.0
-description: "Guide a user through production integration of a BytePlus Ark model: authenticate, verify the account gate, select a deployable model, and reuse a matching running inference Endpoint or create one safely. Trigger for intent-level requests such as integrating a model into an application or service when the user has not already asked for a specific deployment command."
+description: "Guide a user through production integration of a BytePlus ModelArk model: authenticate, verify the account gate, select a deployable model, and reuse a matching running inference Endpoint or create one safely. Trigger for intent-level requests such as integrating a model into an application or service when the user has not already asked for a specific deployment command."
 metadata:
   requires:
     bins: ["arkcli"]
   cliHelp: "arkcli --help"
 ---
 
-# BytePlus Ark production onboarding
+# BytePlus ModelArk production onboarding
 
 <!-- Future BytePlus code-example support:
 Restore optional code-example generation after Endpoint creation and include
@@ -22,7 +22,7 @@ the private flags or response schemas of each delegated command.
 
 ## When To Trigger
 
-- "Integrate a BytePlus Ark model into my application."
+- "Integrate a BytePlus ModelArk model into my application."
 - "Help my backend call this model in production."
 - "I selected a model; help me obtain a reusable Endpoint"
 - Similar intent-level production-integration requests that do not already
@@ -112,7 +112,7 @@ Step 4  Return the production integration result
 
 Reuse an Endpoint only when all of these are true:
 
-- it belongs to the current SSO sub-user result set from `--mine`;
+- it belongs to the current IAM sub-user result set from `--mine` (SSO or verified, identity-bound BytePlus AK/SK);
 - it is bound to the exact target model and version;
 - its status is available for inference, such as `Running`.
 

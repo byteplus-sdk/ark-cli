@@ -2,11 +2,11 @@
 
 > **Prerequisite:** Read [`../../arkcli-shared/SKILL.md`](../../arkcli-shared/SKILL.md) first to understand authentication, global parameters, and safety rules.
 
-Set the **ark-code-latest route target** of a Coding Plan: `auto` (smart scheduling — the platform picks the underlying model) or a concrete shadow model from the plan's model list. Uses the same backend Actions as the console's route-model confirmation, takes effect immediately, and stays in sync with the console. Write operation.
+Set the **ark-code-latest route target** of an Agent Plan or Coding Plan: `auto` (smart scheduling — the platform picks the underlying model) or a concrete shadow model from the plan's model list. Uses the same backend Actions as the console's route-model confirmation, takes effect immediately, and stays in sync with the console. Write operation.
 
 ## Commands
 
-BytePlus requires an explicit plan target; this command has no default plan.
+Omitting `--plan` defaults to `agent-plan-team`, matching the existing Plan command. Prefer an explicit target, especially when multiple subscriptions are active.
 
 ```bash
 # Interactive terminal: omit --model to open the route-target selector
@@ -15,14 +15,14 @@ arkcli plans model-apply --plan coding-plan
 
 # Non-interactive / agent: --model is required (model id, output name, or "auto")
 arkcli plans model-apply --plan coding-plan --model auto
-arkcli plans model-apply --plan coding-plan-team --model doubao-seed-code-251028
+arkcli plans model-apply --plan coding-plan-team --model dola-seed-2.0-code
 ```
 
 ## Parameters
 
 | Parameter | Required | Type | Description |
 |-----------|----------|------|-------------|
-| `--plan` | Yes | string | `coding-plan` / `coding-plan-team` |
+| `--plan` | No | string | `agent-plan` / `agent-plan-team` / `coding-plan` / `coding-plan-team`; default `agent-plan-team` |
 | `--model` | Required when non-interactive | string | Route target: a model `model_id`, an `output_name`, or `auto`; may be omitted on an interactive terminal to open the selector |
 
 ## Response
@@ -30,7 +30,7 @@ arkcli plans model-apply --plan coding-plan-team --model doubao-seed-code-251028
 ```json
 {
   "plan": "coding-plan",
-  "previous_selected_model_id": "doubao-seed-code-251028",
+  "previous_selected_model_id": "dola-seed-2.0-code",
   "applied": {
     "model_id": "auto",
     "output_name": "auto"

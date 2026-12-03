@@ -1,14 +1,20 @@
 # plans buy
 
+> **Agent Plan Team shared package:** use `--plan agent-plan-team --type agent-plan-team-shared-pool --quantity N` in a concrete project with enterprise administrator permission. Quantity counts packages, not seats. Default review shows USD and `subscribe_url`; after explicit confirmation, `--yes` creates an unpaid pre-order and returns `payment_url` for browser checkout. It does not automatically charge. An already-active shared package is renewed rather than incrementally purchased.
+
 > **Prerequisite:** Read [`../../arkcli-shared/SKILL.md`](../../arkcli-shared/SKILL.md) first to understand authentication, global parameters, and safety rules.
 
-> **⚠️ BytePlus payment flow:** BytePlus does not yet support balance-based auto-pay via arkcli. Adding `--yes` **does not place an order or charge the account**; instead the command returns a `payment_via_web` payload with a `subscribe_url` pointing to the BytePlus console subscription page. The user must open that URL in a browser and complete the purchase on the web. **Do not choose for the user**: the user must explicitly provide `--plan`, `--type`, `--duration`, and `--quantity` for team plans.
+> **BytePlus payment flow:** `--yes` creates an unpaid pre-order with automatic payment disabled. The response includes `payment_required`, `pre_order_numbers` and `payment_url`; the user completes payment in the browser. **Do not choose for the user**: collect `--plan`, `--type`, `--duration`, and team/shared-package `--quantity`, show the quote and obtain explicit confirmation before using `--yes`.
 
 > **🔒 Review gate (mandatory process; the Agent must comply):** Without `--yes`, this command **does not place an order** and returns price + `subscribe_url`. The Agent **must**:
 > 1. Display `total_amount_usd` and `original_amount_usd` to the user for price transparency.
-> 2. Then present the `subscribe_url` and ask the user to complete the purchase in the browser. **Do not rerun the command with `--yes`** expecting an in-CLI charge — BytePlus does not support that path; both `--yes` and the gate resolve to the same subscribe URL.
+> 2. Present `subscribe_url` for agreement review and confirm the exact purchase parameters. Only after explicit confirmation, run the returned `next_step` with `--yes`, then hand off its `payment_url` for payment. Quote approval alone is not payment.
 >
 > The BytePlus subscription page handles agreement presentation and signing with the correct BytePlus legal documents on the web; the CLI does **not** return an `agreements` array (see Return value below).
+
+## Offline Client Preview
+
+`plans buy ... --dry-run` emits `preview.v1` without network, prices, orders, seats, or local writes. BytePlus payloads disable auto-pay; Project, eligibility and generated IDs remain unresolved. This preview is not an online quote or authorization to add `--yes`.
 
 ## Three invocation forms
 
@@ -16,7 +22,7 @@
 |---|---|---|
 | Neither `--yes` nor `--estimate` | **Review gate**: returns **price** (USD) + `subscribe_url` + `next_step`; internally uses EstimatePrice and **does not place an order** | Default guidance step; the Agent obtains "price + web URL" in one call |
 | `--estimate` (with or without `--yes`) | **Online price inquiry**: calls EstimatePrice, returns the price, and **does not place an order** | Overlaps with the gate; retained as a convenient scripting path for "price only" |
-| `--yes` without `--estimate` | **Web redirect** (BytePlus): returns `payment_via_web` payload with `subscribe_url`; **no order-side API is called**, no order or seat is created | The user has confirmed the price; direct them to the web console to complete the purchase |
+| `--yes` without `--estimate` | Creates an unpaid pre-order; team purchases first create pending seats; returns `payment_required` and `payment_url` | Only after explicit confirmation of parameters, price and agreement review; complete payment in the browser |
 
 > **The gate returns pricing + subscribe URL together**. One call returns `total_amount_usd` + `original_amount_usd` + `subscribe_url`; show these to the user together and then hand off the URL.
 
@@ -29,7 +35,7 @@ arkcli plans buy --plan coding-plan --type lite --duration 1
 # Step 2 (optional): Price inquiry
 arkcli plans buy --plan coding-plan --type lite --duration 1 --estimate
 
-# Step 3: After showing the user the price, hand off to the web page via subscribe_url
+# Step 3: After explicit confirmation, create an unpaid pre-order and hand off payment_url
 arkcli plans buy --plan coding-plan --type lite --duration 1 --yes
 
 # Example for a team-edition tier
@@ -40,16 +46,17 @@ arkcli plans buy --plan coding-plan-team --type pro --quantity 10 --yes
 
 | Parameter | Required | Type | Description |
 |------|------|------|------|
-| `--plan` | Yes | string | `coding-plan` / `coding-plan-team` |
-| `--type` | Yes | string | Tier: coding-plan* accepts `lite/pro` |
+| `--plan` | Yes | string | `agent-plan` / `agent-plan-team` / `coding-plan` / `coding-plan-team` |
+| `--type` | Yes | string | Agent Plan personal/team: `small/medium/large/max`; Coding Plan personal/team: `lite/pro` |
 | `--duration` | No | int | Subscription duration (months), 1–12, default 1 |
 | `--quantity` | Required for team | int | Number of seats (≥1); ignored when passed for personal edition |
-| `--yes` | No | bool | On BytePlus, returns the `payment_via_web` payload directly (no charge; equivalent to the gate for the subscribe_url purpose) |
+| `--yes` | No | bool | Confirm creation of an unpaid pre-order; payment is completed at the returned `payment_url` |
 
 Compatibility between `--plan` and `--type`:
 
 | Plan family | Valid tiers |
 |---|---|
+| agent-plan / agent-plan-team | small, medium, large, max |
 | coding-plan / coding-plan-team | lite, pro |
 
 ## Return value (review gate, default form)
@@ -66,55 +73,55 @@ When neither `--yes` nor `--estimate` is passed:
   "total_amount_usd": 10,
   "original_amount_usd": 10,
   "subscribe_url": "https://console.byteplus.com/ark/region:ark+ap-southeast-1/subscription/coding-plan",
-  "confirm_text": "BytePlus balance-based auto-pay is not supported by arkcli yet...",
-  "next_step": "Ask the user to open <subscribe_url> in the browser and finish the purchase on the BytePlus subscription page. Do not rerun this command with --yes."
+  "confirm_text": "After explicit confirmation, --yes creates an unpaid pre-order without automatic charging...",
+  "next_step": "arkcli plans buy --plan coding-plan --duration 1 --type lite --yes"
 }
 ```
 
 Amount fields are always USD on BytePlus (`total_amount_usd` / `original_amount_usd`); `total_amount_cny` / `original_amount_cny` will never appear. There is intentionally **no `agreements` array** — the BytePlus subscription page handles agreement presentation and signing on the web with the correct BytePlus legal documents.
 
-## Return value (`--yes` / web redirect)
+## Return value (`--yes` / unpaid checkout)
 
-After adding `--yes`, the CLI does **not** place an order or invoke any Create* API. Instead it returns:
+After explicit confirmation and `--yes`, the CLI creates the unpaid order and returns:
 
 ```json
 {
-  "status": "payment_via_web",
+  "status": "payment_required",
   "plan": "coding-plan-team",
   "tier": "pro",
   "duration": 2,
   "quantity": 5,
-  "subscribe_url": "https://console.byteplus.com/ark/region:ark+ap-southeast-1/subscription/coding-plan-enterprise",
-  "message": "BytePlus balance-based auto-pay is not supported by arkcli yet. Open the subscribe_url above in the browser to complete the purchase on the BytePlus console.",
-  "next_step": "Ask the user to open <subscribe_url> in the browser and finish the purchase on the BytePlus subscription page. Do not rerun this command with --yes."
+  "seat_ids": ["seat-created"],
+  "pre_order_numbers": "PRE-EXAMPLE",
+  "payment_url": "<returned BytePlus checkout URL>"
 }
 ```
 
-`quantity` is populated only for team plans. For team plans **no seats are created**: the CLI does not call `CreateSeatInfo` before redirecting, so there are no dangling seats to clean up.
+`quantity` is populated for team/shared-package purchases. Ordinary team purchases create pending seats before the trade call; `seat_ids` reports those seats. A later failure does not automatically delete them.
 
 ## Failure semantics
 
-BytePlus arkcli does not place orders, so the `payment_failed` envelope (which the Volc build emits when auto-pay fails after `CreateSubscribeTrade`) **does not exist here**. Failure modes are:
+Order creation can fail or return an incomplete response. `payment_failed` preserves surfaced order numbers and created seat IDs in its hint. Do not blindly rerun `--yes`: check the BytePlus console for pending orders and seats before retrying. Failure modes are:
 
 - **Validation error** (e.g. `--quantity is required for team plans`): normal error, exit code = 1. Fix the arguments and retry.
 - **Auth / preflight error** (missing `arkcli auth login`, etc.): normal error, exit code = 1. Log in and retry. See [`../../arkcli-shared/SKILL.md`](../../arkcli-shared/SKILL.md).
-- **Payment failure on the web**: after the user opens `subscribe_url`, if BytePlus web rejects the payment (e.g. account not opened, real-name pending, payment method missing), the console will surface the failure and the appropriate settings page. This is out of arkcli's control.
+- **Payment failure on the web**: after the user opens `payment_url`, if BytePlus web rejects the payment (e.g. account not opened, real-name pending, payment method missing), the console will surface the failure and the appropriate settings page. This is out of arkcli's control.
 
 ## Common errors
 
 | Error | Cause | Handling |
 |---|---|---|
-| `--plan must be one of ...` | Plan key is misspelled | Strictly use `coding-plan` or `coding-plan-team` |
+| `--plan must be one of ...` | Plan key is misspelled | Use an exact plan from the supported plan table |
 | `--type %q not allowed for --plan %q` | Tier is incompatible with plan | See the table above |
 | `--quantity is required for team plans` | Team quantity omitted | Add `--quantity N` |
 | `--duration must be 1..12` | Out of range | Use 1–12 |
 
 ## Notes
 
-- **No in-CLI charge**: BytePlus arkcli never invokes any Create-trade API. The purchase always happens on the web console.
+- **No automatic charge**: the CLI creates unpaid orders with `IsAutoPay=false` (shared packages use `AutoPay=false`); payment happens on the web console.
 - **Use `--estimate` for pricing scripts** if you only need a price quote and want to skip the agreement + subscribe URL machinery.
 - After the user completes the purchase on the web console for a team plan, seats appear with `BillingStatus=Running` but are **not bound to sub-users**. Next use [`plans team seat-assign`](arkcli-plans-team-seat-assign.md) to assign them.
-- Rerunning `plans buy --yes` is safe on BytePlus: each call is a pure web-redirect stub that produces the same `subscribe_url`. It never places an order.
+- Rerunning `plans buy --yes` can create another order and more seats. Never retry automatically after an uncertain result.
 
 ## References
 

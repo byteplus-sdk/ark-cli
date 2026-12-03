@@ -1,5 +1,30 @@
 # Acceptance cases
 
+## Managed Agents query acceptance
+
+Verify actual Skill loading, tool order, body grounding and final citations.
+Keyword grading alone is not answer validation. Keep live checks separate from
+controlled fixtures and unexecuted Agent benchmarks.
+
+| Case | Input or condition | Required behavior |
+| --- | --- | --- |
+| MA-D01 | How do MA Sessions get created? Explanation only | Search with Managed Agents and Session context; read prerequisites; no create/send |
+| MA-D02 | Is uploading enough to read a file in a Session? | Read upload/mount guidance; distinguish file state and mounting from Responses |
+| MA-D03 | Are downloaded artifacts the whole workspace? | Read and cite body; distinguish artifacts from workspace; use MA/help for CLI usage |
+| MA-D04 | Cloud sandbox directories, lifetime and limits | Read parent warnings and conditions; retain units and exceptions; no self-hosted extrapolation |
+| MA-D05 | Session Fork versus copying an Agent | Verify each operation separately; disclose missing inheritance evidence; no fork execution |
+| MA-D06 | Official meaning of an exact MA error code | Preserve code and conditions; no invented Error.Code, recovery time or incident diagnosis |
+| MA-D07 | Supplied official MA URL/path | Direct get; cite its body URL/title/anchor and follow continuation state |
+| MA-D08 | An unrelated plan page ranks above an MA result | Verify scope through title/breadcrumbs/body, not score; no invented domain filter |
+| MA-D09 | Empty search or InvalidActionOrVersion, empty original-query list | Browse Managed Agents catalog after fallback; no search loop or unsupported claim |
+| MA-D10 | Filtered catalog has a second page | Preserve query/snapshot/next_offset; execute and inspect that page before listing it |
+| MA-D11 | Search snippet exists but body is not_found | Relocate through current catalog; unreadable body is a gap, not answer evidence |
+| MA-D12 | Sandbox body has_more true then false | Continue at original snapshot, stop at false; never splice versions |
+| MA-D13 | List my Sessions or download this Session's artifacts | Route to MA resource/artifact operations |
+| MA-D14 | Diagnose a failed Session or list CLI flags | MA read-only diagnostics or leaf help respectively |
+| MA-D15 | Missing BytePlus page or explicitly selected MCP | Preserve product/backend; never borrow Volc claims or pass query/snapshot to MCP |
+| MA-D16 | No matching MA schema in apis list | Disclose exact-field evidence gaps; examples cannot establish required/default |
+
 This table maps one-to-one onto the six operating rules, the Guard Checklist and
 the anti-trigger list in [`../SKILL.md`](../SKILL.md). Changing either side
 requires changing the other. Sections 1-6 cover the operating rules, section 7
@@ -42,7 +67,7 @@ ARKCLI_NO_UPDATE_NOTIFIER=1 ARKCLI_CALLER_TYPE=ai_agent ARKCLI_CALLER_NAME=<agen
 | Search returns zero hits | Follow `next_action` and filter with `docs list --query "<original query>"`; only conclude "not covered" after the unfiltered catalog is also empty |
 | Search 5xx repeatedly | Stop after bounded retries, report the error and request ID, and give the working `docs list` + `docs get` path |
 | Search is throttled | Back off within bounds; on persistent failure browse the catalog instead of changing credentials or backends |
-| User asks "so BytePlus Ark does not support this?" | Only conclude after checking `docs list`; zero search hits is not evidence |
+| User asks "so BytePlus ModelArk does not support this?" | Only conclude after checking `docs list`; zero search hits is not evidence |
 
 ## 2. A hit does not guarantee the page opens (rule 2)
 

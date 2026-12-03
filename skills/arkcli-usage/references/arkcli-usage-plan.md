@@ -1,5 +1,7 @@
 # usage plan
 
+> **Agent Plan Team shared package:** use `--plan agent-plan-team --type agent-plan-team-shared-pool` (the legacy `--product agent-plan-team-shared-pool` remains accepted). The CLI resolves the project-wide `BizInfo=shared` shadow seat through `ListSeatInfos`, then calls `GetSeatAFPUsage`. Only the `monthly` period is presented. Shared packages are administrator-only: automatic discovery and `--all` omit the row for non-admins, and an explicit shared-package request returns `access_denied` instead of relying on backend read permissions.
+
 > **Prerequisite:** Read [`../arkcli-shared/SKILL.md`](../../arkcli-shared/SKILL.md) first to understand authentication, global parameters, and safety rules.
 
 > **Difference from `stats` / `billing`:**
@@ -37,8 +39,10 @@ arkcli usage plan --product coding-plan-team --seat seat-001
 | Parameter | Required | Type | Description |
 |------|------|------|------|
 | `--product` | No | string | Explicit product ID: `coding-plan` / `coding-plan-team`; omitted means automatic subscription discovery |
+| `--plan` | No | string | PRD-compatible alias of `--product`; mutually exclusive with `--product` |
 | `--all` | No | bool | Force both products, including unsubscribed buckets. **Mutually exclusive with `--product`** |
 | `--seat` | No | string | Team product only. Omitted: service calls `GetSeatInfo` to find caller seat; provided: skip RPC and use this SeatID (admin view) |
+| `--seat-ids` | No | string | PRD-compatible alias of `--seat`; mutually exclusive with `--seat`. Accepts exactly one SeatID because `usage plan` queries one seat at a time |
 | `--render` | No | bool | Print only the human-readable quota card, never JSON. Uses color on a TTY and plain Unicode bars in pipes; cannot be combined with explicit `--format` or `--transform` |
 
 ## Default behavior (no `--product` / `--all`)
@@ -98,10 +102,10 @@ JSON shape (top-level `viewer` + `items`):
 
 ```
 viewer.auth_method  = sso | aksk | apikey | none
-viewer.is_root      = SSO root account (JWT trn contains :root)
-viewer.user_id      = SSO sub-user ID (normally empty for AK/SK / APIKey)
-viewer.user_name    = SSO sub-user name
-viewer.account_id   = JWT sub claim
+viewer.is_root      = root identity from SSO claims or verified AK/SK metadata
+viewer.user_id      = IAM user ID from SSO claims or complete AK/SK login
+viewer.user_name    = IAM user name from the active identity
+viewer.account_id   = verified account ID
 viewer.profile      = current active profile name
 viewer.tenant       = byteplus
 viewer.region       = active region
@@ -111,7 +115,7 @@ viewer.project_name = active project
 **Purpose**: Sub-user and root views are easily confused. `viewer` tells the user/Agent "whose data this is":
 - Sub-user SSO → `is_root=false`; user_id/name identify the sub-user, and the view shows that user's bound seat.
 - Root SSO → `is_root=true`; root/account subscription view.
-- AK/SK → `auth_method=aksk`, user_id normally empty; backend resolves IAM identity from AK/SK.
+- AK/SK → `auth_method=aksk`; complete login provides verified account/subject metadata, including user_id/name for a supported IAM sub-user. Backend permissions still follow the AK/SK.
 - APIKey → `auth_method=apikey`; scope follows the identity bound to the API Key.
 
 ### Field descriptions

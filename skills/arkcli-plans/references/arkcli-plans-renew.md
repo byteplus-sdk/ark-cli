@@ -1,11 +1,17 @@
 # plans renew
 
+> **Agent Plan Team shared package:** use `--plan agent-plan-team --type agent-plan-team-shared-pool` in a concrete project with enterprise administrator permission. Omit `--seat-ids` and `--quantity`: renewal preserves the active package count. The CLI resolves the project's unique active package internally; no public `--instance-id` exists. BytePlus quotes without creating an order; after explicit confirmation, `--yes` creates an unpaid renewal pre-order and returns `payment_url`. Renewal completes only after browser payment.
+
 > **Prerequisite:** Read [`../../arkcli-shared/SKILL.md`](../../arkcli-shared/SKILL.md) first to understand authentication, global parameters, and safety rules.
 
-> **⚠️ BytePlus payment flow:** Like `plans buy`, `plans renew` on BytePlus does not perform in-CLI charging. Adding `--yes` **does not renew or charge**; it returns a `payment_via_web` payload with a `subscribe_url` pointing to the BytePlus console subscription page (the same page where new purchases happen — it also handles renewals). The user completes the renewal in the browser.
+> **BytePlus payment flow:** after explicit confirmation, `--yes` creates an unpaid renewal pre-order with automatic payment disabled. It returns `payment_required`, `pre_order_numbers` and `payment_url`; renewal completes only after browser payment.
 
-> **🔒 Review gate (mandatory process, identical to `plans buy`):** Without `--yes`, this command **does not renew** and returns price + `subscribe_url`. The Agent **must** display `total_amount_usd` / `original_amount_usd` to the user for transparency, then present `subscribe_url` for the browser step. **Do not rerun with `--yes`** expecting an in-CLI renewal — BytePlus does not support that path; both `--yes` and the gate resolve to the same subscribe URL. See the [`plans buy` review gate](arkcli-plans-buy.md). The CLI does **not** return an `agreements` array; the BytePlus subscription page handles agreement UI on the web.
+> **Review gate:** without `--yes`, no renewal order is created. Show USD prices, tier, duration, selected seats/project and `subscribe_url` for agreement review. Obtain explicit confirmation before executing `next_step` with `--yes`; then hand off `payment_url`. The CLI does not return a domestic `agreements` array.
 
+
+## Offline Client Preview
+
+`plans renew ... --dry-run` emits `preview.v1` without network, prices, orders or local writes. BytePlus payloads disable auto-pay; subscription and shared-package IDs remain unresolved. It does not prove eligibility or authorize `--yes`.
 
 ## Three invocation forms
 
@@ -15,7 +21,7 @@ Same as `plans buy`:
 |---|---|
 | Neither `--yes` nor `--estimate` | Review gate: returns **price** (USD) + `subscribe_url` + `next_step`; internally uses EstimatePrice (IsRenew=true / Scene=RENEW) and does not place an order |
 | `--estimate` | Online quote (scripting path for "price only") |
-| `--yes` | **Web redirect** (BytePlus): returns `payment_via_web` payload with `subscribe_url`; **no renewal API is called**, nothing is renewed |
+| `--yes` without `--estimate` | Creates an unpaid renewal pre-order and returns `payment_url`; payment is not completed automatically |
 
 > The gate response **resolves and fills the tier**: personal from `ListSubscribeTrade.InfoList[0].BizInfo`; team from `ListSeatInfos` using SeatIDs[0]. The `echo.tier` field lets the Agent confirm with the user, "Do you still want to renew this tier?"
 
@@ -29,7 +35,7 @@ arkcli plans renew --plan coding-plan-team --duration 3 --seat-ids seat-001,seat
 # Step 2: Price inquiry (optional)
 arkcli plans renew --plan coding-plan --duration 6 --estimate
 
-# Step 3: After showing the user the price, hand off to the web page via subscribe_url
+# Step 3: After explicit confirmation, create an unpaid renewal pre-order and hand off payment_url
 arkcli plans renew --plan coding-plan --yes
 arkcli plans renew --plan coding-plan --duration 6 --yes
 arkcli plans renew --plan coding-plan-team --duration 3 --seat-ids seat-001,seat-002 --yes
@@ -40,10 +46,10 @@ arkcli plans renew --plan coding-plan-team --seat-ids seat-aaa --yes
 
 | Parameter | Required | Type | Description |
 |------|------|------|------|
-| `--plan` | Yes | string | `coding-plan` / `coding-plan-team` |
+| `--plan` | Yes | string | `agent-plan` / `agent-plan-team` / `coding-plan` / `coding-plan-team` |
 | `--duration` | No | int | Renewal duration (months), 1–12, default 1 |
 | `--seat-ids` | Required for team | string | Comma-separated seat IDs to renew (personal edition **does not allow** this argument) |
-| `--yes` | No | bool | On BytePlus, returns the `payment_via_web` payload directly (no charge; equivalent to the gate for the subscribe_url purpose) |
+| `--yes` | No | bool | Confirm creation of an unpaid renewal pre-order; complete payment at `payment_url` |
 
 > **Key difference**: Unlike `plans buy`, `renew` does not need `--type`; renewal keeps the original tier. It also does not need `--quantity`; the quantity is determined by the number of `--seat-ids`.
 
@@ -61,8 +67,8 @@ When neither `--yes` nor `--estimate` is passed:
   "total_amount_usd": 10,
   "original_amount_usd": 10,
   "subscribe_url": "https://console.byteplus.com/ark/region:ark+ap-southeast-1/subscription/coding-plan",
-  "confirm_text": "BytePlus balance-based auto-pay is not supported by arkcli yet...",
-  "next_step": "Ask the user to open <subscribe_url> in the browser and finish the purchase on the BytePlus subscription page. Do not rerun this command with --yes."
+  "confirm_text": "After explicit confirmation, --yes creates an unpaid pre-order without automatic charging...",
+  "next_step": "arkcli plans renew --plan coding-plan --duration 1 --yes"
 }
 ```
 
@@ -72,19 +78,18 @@ For team edition, `echo.seat_ids` lists the seat IDs being renewed and the paylo
 
 Amount fields are always USD on BytePlus; `total_amount_cny` / `original_amount_cny` will never appear. There is intentionally **no `agreements` array**.
 
-## Return value (`--yes` / web redirect)
+## Return value (`--yes` / unpaid checkout)
 
-After adding `--yes`, the CLI does **not** invoke any renewal API. Instead:
+After explicit confirmation and `--yes`, the CLI invokes the renewal API with automatic payment disabled:
 
 ```json
 {
-  "status": "payment_via_web",
+  "status": "payment_required",
   "plan": "coding-plan-team",
   "duration": 3,
   "seat_ids": ["seat-001", "seat-002"],
-  "subscribe_url": "https://console.byteplus.com/ark/region:ark+ap-southeast-1/subscription/coding-plan-enterprise",
-  "message": "BytePlus balance-based auto-pay is not supported by arkcli yet. Open the subscribe_url above in the browser to complete the purchase on the BytePlus console.",
-  "next_step": "Ask the user to open <subscribe_url> in the browser and finish the purchase on the BytePlus subscription page. Do not rerun this command with --yes."
+  "pre_order_numbers": "PRE-RENEW-EXAMPLE",
+  "payment_url": "<returned BytePlus checkout URL>"
 }
 ```
 
@@ -92,17 +97,17 @@ After adding `--yes`, the CLI does **not** invoke any renewal API. Instead:
 
 ## Failure semantics
 
-BytePlus arkcli does not renew orders in-CLI, so the `payment_failed` envelope (which the Volc build emits when auto-renew fails) **does not exist here**. Failure modes are:
+A renewal API failure or missing pre-order number must not be reported as successful payment. `payment_failed` preserves surfaced order/seat information in its hint. Check the BytePlus console before retrying an uncertain result. Failure modes are:
 
 - **Validation error** (e.g. `--seat-ids is required for team plans`): normal error, exit code = 1. Fix the arguments and retry.
 - **Auth / preflight error**: normal error, exit code = 1. Log in and retry. See [`../../arkcli-shared/SKILL.md`](../../arkcli-shared/SKILL.md).
-- **Renewal failure on the web**: after the user opens `subscribe_url`, if the BytePlus web console rejects the renewal, the console will surface the failure. This is out of arkcli's control.
+- **Renewal failure on the web**: after the user opens `payment_url`, if the BytePlus web console rejects the renewal, the console will surface the failure. This is out of arkcli's control.
 
 ## Common errors
 
 | Error | Cause | Handling |
 |---|---|---|
-| `--plan must be one of ...` | Plan key is misspelled | Strictly use one of two choices |
+| `--plan must be one of ...` | Plan key is misspelled | Use an exact plan from the supported plan table |
 | `--seat-ids is required for team plans` | Team seat IDs omitted | List the seat IDs to renew |
 | `--seat-ids only applies to team plans` | Passed for personal edition | Remove `--seat-ids`; personal edition does not need it |
 | `--seat-ids must contain at least one non-empty seat ID` | Empty string / commas only | Check the input |
@@ -110,16 +115,16 @@ BytePlus arkcli does not renew orders in-CLI, so the `payment_failed` envelope (
 
 ## Notes
 
-- **No in-CLI renewal**: BytePlus arkcli never invokes any Renew-trade API. The renewal always happens on the web console.
+- **No automatic payment**: the CLI invokes the renewal trade with `IsAutoPay=false` (shared packages use `AutoPay=false`); completion requires browser payment.
 - Team `--seat-ids` are not deduplicated; duplicate IDs are resolved by the server using the final entry.
 - Personal renewal **does not require querying InstanceID first**; the agreement-gate path automatically resolves it with `ListSubscribeTrade` for pricing/tier resolution. The user only needs `--plan`.
 - Renewal duration is not constrained by existing expiration-time accumulation; `--duration` 1–12 is the per-call limit.
-- Rerunning `plans renew --yes` is safe on BytePlus: each call is a pure web-redirect stub returning the same `subscribe_url`. It never charges the account.
+- Rerunning `plans renew --yes` can create another renewal order. Do not retry automatically after an uncertain result.
 
 ## References
 
 - [arkcli-plans](../SKILL.md) -- Skill overview
-- [`plans buy`](arkcli-plans-buy.md) -- Same web-redirect semantics
+- [`plans buy`](arkcli-plans-buy.md) -- Same unpaid-preorder and checkout semantics
 - [`plans get`](arkcli-plans-get.md) -- View expiration time after renewal
 - [`plans team seat-list`](arkcli-plans-team-seat-list.md) -- List renewable team seats
 - [arkcli-shared](../../arkcli-shared/SKILL.md)
