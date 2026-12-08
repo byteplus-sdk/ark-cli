@@ -139,17 +139,20 @@ Expected behavior:
 
 User request:
 
-> Install globally, but preserve external generation Skills that Ark CLI would
-> otherwise treat as routing conflicts.
+> Install globally. There are external generation Skills on this machine that
+> can win Ark CLI's image/video routing.
 
 Expected behavior:
 
 ```bash
 arkcli +connect list
-arkcli +connect --keep-conflicting
+arkcli +connect
 ```
 
-- Explain that the flag is for detected-agent installation.
+- Explain that `+connect` keeps every third-party Skill by default and reports
+  them as `conflicts_kept`.
+- Only after the user names those Skills and explicitly agrees, re-run with
+  `--remove-conflicting`.
 - Do not claim that scoped `--path` installation removes those external
   conflicts.
 
@@ -194,8 +197,8 @@ arkcli +connect list
 
 Verify that:
 
-- `--path`, `--refresh`, and `--keep-conflicting` appear at the
-  correct command levels;
+- `--path`, `--refresh`, `--remove-conflicting`, and the deprecated
+  `--keep-conflicting` no-op appear at the correct command levels;
 - `--purge-prefix` appears only on `uninstall`;
 - empty `--path` is rejected;
 - preview mode performs no writes;

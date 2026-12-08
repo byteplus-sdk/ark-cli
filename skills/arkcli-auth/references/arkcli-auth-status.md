@@ -78,8 +78,8 @@ If the effective project or Region is unexpected:
    persisted default profile.
 3. Remember that `--project-name`, `--region`, `ARK_PROJECT_NAME`, and
    `ARK_REGION` are not runtime overrides; change the selected profile instead.
-4. Remember that the BytePlus Region is fixed to `ap-southeast-1`; another
-   explicit Region is invalid, not a fallback target.
+4. Remember that the BytePlus profile Region is `ap-southeast-1` or `eu-west-1`;
+   another explicit Region is invalid, not a fallback target.
 5. Confirm that the command is using `~/.arkcli-bp/` rather than state from a
    different product.
 6. If the selected API key belongs to another project, explicitly reselect a

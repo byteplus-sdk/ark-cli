@@ -38,7 +38,7 @@ retains its installation behavior; the complete command above handles
 activation in the calling terminal after mixed installations.
 
 The public npm install includes the CLI binary and English Skills for your platform.
-Run `arkcli +connect` when you want to sync those Skills to an agent. With
+A direct `npm install -g` in an interactive terminal runs `arkcli +connect` and shows its result when npm permits install scripts. With npm 12, pass `--allow-scripts=@byteplus/ark-cli` for this install or run `arkcli +connect` afterwards. Use `--ignore-scripts` to skip this step, or run `arkcli +connect` later. With
 `--refresh`, the CLI verifies the local files and repairs missing or damaged
 Skills from the exact installed platform package version on npm.
 

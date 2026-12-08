@@ -14,7 +14,8 @@ Valid parent flags:
 
 - `--path <skills-dir>`
 - `--refresh`
-- `--keep-conflicting`
+- `--remove-conflicting`
+- `--keep-conflicting` (deprecated no-op)
 
 Valid uninstall flags:
 
@@ -37,7 +38,8 @@ The default workflow:
 4. prefers an agent-specific detection home, such as Codex or Pi, when choosing
    the representative name for a shared target;
 5. reads the Ark CLI ownership manifest and stages the complete current catalog;
-6. removes recognized routing conflicts unless `--keep-conflicting` is set;
+6. keeps every third-party Skill, including recognized routing conflicts;
+   `--remove-conflicting` opts in to removing those exact names;
 7. atomically overwrites every current-catalog name and retires names that left
    the catalog;
 8. cleans duplicate legacy private copies where required;

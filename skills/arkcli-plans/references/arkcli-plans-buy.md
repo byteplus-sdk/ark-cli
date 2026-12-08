@@ -7,8 +7,8 @@
 > **BytePlus payment flow:** `--yes` creates an unpaid pre-order with automatic payment disabled. The response includes `payment_required`, `pre_order_numbers` and `payment_url`; the user completes payment in the browser. **Do not choose for the user**: collect `--plan`, `--type`, `--duration`, and team/shared-package `--quantity`, show the quote and obtain explicit confirmation before using `--yes`.
 
 > **🔒 Review gate (mandatory process; the Agent must comply):** Without `--yes`, this command **does not place an order** and returns price + `subscribe_url`. The Agent **must**:
-> 1. Display `total_amount_usd` and `original_amount_usd` to the user for price transparency.
-> 2. Present `subscribe_url` for agreement review and confirm the exact purchase parameters. Only after explicit confirmation, run the returned `next_step` with `--yes`, then hand off its `payment_url` for payment. Quote approval alone is not payment.
+> 1. Check `price_status`. Only when it is `available`, display `total_amount_usd` and optional `original_amount_usd` for price transparency. For `masked` / `unknown`, the total is absent rather than zero; do not invent `0` or automatically continue to `--yes`.
+> 2. Present `subscribe_url` for agreement review and confirm the exact purchase parameters. Only after the price is available and confirmation is explicit, run the returned `next_step` with `--yes`, then hand off its `payment_url` for payment. Quote approval alone is not payment.
 >
 > The BytePlus subscription page handles agreement presentation and signing with the correct BytePlus legal documents on the web; the CLI does **not** return an `agreements` array (see Return value below).
 
@@ -24,7 +24,7 @@
 | `--estimate` (with or without `--yes`) | **Online price inquiry**: calls EstimatePrice, returns the price, and **does not place an order** | Overlaps with the gate; retained as a convenient scripting path for "price only" |
 | `--yes` without `--estimate` | Creates an unpaid pre-order; team purchases first create pending seats; returns `payment_required` and `payment_url` | Only after explicit confirmation of parameters, price and agreement review; complete payment in the browser |
 
-> **The gate returns pricing + subscribe URL together**. One call returns `total_amount_usd` + `original_amount_usd` + `subscribe_url`; show these to the user together and then hand off the URL.
+> **The gate returns price status + subscribe URL together**. With `price_status=available`, read `total_amount_usd` + optional `original_amount_usd` + `subscribe_url` and show them to the user. `masked` / `unknown` means no discounted total is available; never substitute zero or automatically run `--yes`.
 
 ## Commands
 
@@ -70,6 +70,7 @@ When neither `--yes` nor `--estimate` is passed:
   "tier": "lite",
   "duration": 1,
   "echo": {"plan": "coding-plan", "tier": "lite", "duration": 1},
+  "price_status": "available",
   "total_amount_usd": 10,
   "original_amount_usd": 10,
   "subscribe_url": "https://console.byteplus.com/ark/region:ark+ap-southeast-1/subscription/coding-plan",
@@ -78,7 +79,7 @@ When neither `--yes` nor `--estimate` is passed:
 }
 ```
 
-Amount fields are always USD on BytePlus (`total_amount_usd` / `original_amount_usd`); `total_amount_cny` / `original_amount_cny` will never appear. There is intentionally **no `agreements` array** — the BytePlus subscription page handles agreement presentation and signing on the web with the correct BytePlus legal documents.
+Amount fields are always USD on BytePlus (`total_amount_usd` / `original_amount_usd`); `total_amount_cny` / `original_amount_cny` will never appear. `price_status=available` makes the total a usable quote, including a real numeric zero. `masked` means IAM hid the discounted price and `unknown` means the response did not establish one; both omit `total_amount_usd`, so do not treat them as free or automatically create a pre-order. There is intentionally **no `agreements` array** — the BytePlus subscription page handles agreement presentation and signing on the web with the correct BytePlus legal documents.
 
 ## Return value (`--yes` / unpaid checkout)
 

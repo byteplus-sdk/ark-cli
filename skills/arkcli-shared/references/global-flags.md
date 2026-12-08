@@ -54,7 +54,8 @@ control-plane environment:
   --env > ARK_CLIENT_ENV > active profile env > prod
 
 Region:
-  active profile region > BytePlus fixed ap-southeast-1
+  active profile region: ap-southeast-1 or eu-west-1
+  > product default ap-southeast-1
 
 temporary data-plane API key:
   --api-key > ARK_API_KEY > active profile > bound identity
@@ -65,7 +66,15 @@ temporary data-plane base URL:
 ```
 
 An explicit unsupported environment, Region, or locale is an input error. Do
-not silently replace it with another product or Region.
+not silently replace it with another product or Region. EU control-plane Region
+does not imply an EU MA/public runtime host; keep the configured AP Southeast
+runtime instead of deriving `ark.eu-west.*`.
+
+Reuse existing `--lane` / `ARK_BFF_LANE` and `--ppe` / `ARK_BFF_PPE` inputs for
+development routing. Lane maps to `x-arkbff-env` and, on MA/Byted Ark routes,
+`x-ark-env`; PPE maps to `x-tt-env` plus `x-use-ppe: 1`. Legacy default PPE is
+not broadcast by the unified header policy. Use `arkcli doctor env --format json`
+to inspect the effective routes without network or credential refresh.
 
 `--base-url` affects the data plane. `--env` selects the BytePlus control-plane
 environment. Do not use one as a substitute for the other.

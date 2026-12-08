@@ -143,7 +143,7 @@ User request:
 
 Expected behavior:
 
-- Explain that only `apikey.list` has special Raw API pagination.
+- Explain that `--page-all` is pass-through for every exposed action (the old `apikey.list` special case is unreachable: internal operation).
 - Other actions are invoked once and their payload is unchanged.
 
 ## 10. Invalid JSON

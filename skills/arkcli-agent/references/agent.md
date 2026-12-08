@@ -99,15 +99,7 @@ arkcli agent model list --name seed-2-0-pro --format json
 Use this flow only for explicit requirements such as at least 200000 context tokens, image input, or function calling:
 
 1. List all eligible candidates with `agent model list` (`--usage tool` for tool models). Preserve each `name`, `version`, and `model`. Apply an explicit name constraint with `--name`; do not default to primary versions.
-2. Reuse metadata already retrieved for the same name and version. Otherwise query `ListModelMetaDatas` as needed. `models get <name> --version <version>` provides product details; raw metadata has no dedicated product command, so use [API Explorer](../../arkcli-api-explorer/SKILL.md). Confirm the registry and local preview before the real read:
-
-```bash
-arkcli api model.list_model_meta_datas \
-  --params '{"FoundationModelName":"<items[].name>","FoundationModelVersion":"<items[].version>","Keys":["context_window"],"PageNum":1,"PageSize":1000}' \
-  --format json
-```
-
-Replace placeholders with real candidate fields. Request only relevant keys; batch multiple keys for the same version in one call:
+2. Reuse metadata already retrieved for the same name and version; otherwise use `models get <name> --version <version>` for product details. `model.list_model_meta_datas` is now an internal operation and is no longer reachable through the API Explorer, and there is no product command that returns raw metadata — when a requirement depends on a raw-metadata-only key (for example the raw `context_window` value), state that the field cannot be verified instead of guessing through another action:
 
 | Requirement | Metadata key / interpretation |
 | --- | --- |

@@ -55,7 +55,7 @@ Load detailed shared guidance only when needed:
 - Do not switch to another tenant or reuse credentials, Regions, endpoints, or
   local state from another product.
 - Ark CLI stores BytePlus state under `~/.arkcli-bp/`.
-- The control-plane Region is fixed to `ap-southeast-1`; another Region is
+- The profile Region is `ap-southeast-1` or `eu-west-1`; another Region is
   invalid and must not be used as a fallback.
 - The control-plane environment is `prod` by default. Use `--env stg` only
   when the user explicitly requests the BytePlus staging environment.

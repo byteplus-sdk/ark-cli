@@ -146,7 +146,7 @@ actions:
 
 ## Pagination and output
 
-- `--page-all` has special Raw API behavior only for `apikey.list`.
+- `--page-all` is pass-through for every exposed action; the former `apikey.list` special case is unreachable now that it is an internal operation.
 - Other actions are passed through once; `--page-all` does not invent or
   mutate their pagination fields.
 - Use `--debug` only for diagnosis because it writes request and response

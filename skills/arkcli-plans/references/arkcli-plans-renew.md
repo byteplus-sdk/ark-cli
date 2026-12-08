@@ -64,6 +64,7 @@ When neither `--yes` nor `--estimate` is passed:
   "tier": "lite",
   "duration": 1,
   "echo": {"plan": "coding-plan", "tier": "lite", "duration": 1},
+  "price_status": "available",
   "total_amount_usd": 10,
   "original_amount_usd": 10,
   "subscribe_url": "https://console.byteplus.com/ark/region:ark+ap-southeast-1/subscription/coding-plan",
@@ -76,7 +77,7 @@ When neither `--yes` nor `--estimate` is passed:
 
 For team edition, `echo.seat_ids` lists the seat IDs being renewed and the payload's top-level `seat_ids` mirrors them; the `subscribe_url` points to `/subscription/coding-plan-enterprise`.
 
-Amount fields are always USD on BytePlus; `total_amount_cny` / `original_amount_cny` will never appear. There is intentionally **no `agreements` array**.
+Amount fields are always USD on BytePlus; `total_amount_cny` / `original_amount_cny` will never appear. Only `price_status=available` makes `total_amount_usd` a usable renewal quote. `masked` / `unknown` omits the total and must not be converted to zero or used for an automatic `--yes` retry; a real zero quote remains present with `available`. There is intentionally **no `agreements` array**.
 
 ## Return value (`--yes` / unpaid checkout)
 

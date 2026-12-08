@@ -122,21 +122,17 @@ result as unknown and preserve any later structured backend error.
 
 Raw API Explorer is pass-through by default.
 
-`apikey.list` is the only action with special global `--page-all` handling:
+`--page-all` is pass-through for every exposed action: the CLI invokes the action
+once and does not modify its payload.
+
+`apikey.list` used to be the only exception (PageNumber/PageSize aggregation).
+That action is now an internal operation and no longer part of the raw API
+surface, so the special case is unreachable. List API keys through the product
+command instead:
 
 ```bash
-arkcli api apikey.list \
-  --params '{"PageSize":100}' \
-  --page-all \
-  --format json
+arkcli auth apikey --format json   # non-interactive listing; exit code 2 is expected without --key-id
 ```
-
-- `PageSize` must be a positive integer.
-- The CLI increments `PageNumber`, aggregates `Result.Items`, and preserves the
-  server `TotalCount`.
-- `--page-limit` and `--page-delay` apply to this special case.
-- Other actions are invoked once and their payload is not modified by
-  `--page-all`.
 
 ## Write and deletion risk
 

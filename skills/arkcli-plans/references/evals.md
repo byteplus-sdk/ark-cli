@@ -6,6 +6,12 @@
 - "Preview shared-package renewal": use the family/type selector and leaf-local `--dry-run`; `AutoPay=false`, unresolved instance and no quote. Do not substitute ordinary seat usage or run a transaction.
 - "Only quote": `--estimate` remains online and read-only; even with `--yes`, it does not create a pre-order.
 
+## Nullable shared-package prices
+
+- For both buy and renew, fixture `Price=null` must produce `price_status=masked` with no `total_amount_usd`; a missing `Price` or `Result` must produce `unknown`, also without a numeric total. Never substitute `0` or automatically execute `next_step --yes`.
+- Fixture `Price=0` must produce `price_status=available` and retain explicit numeric `total_amount_usd: 0`; this is different from an absent masked/unknown amount.
+- Only an `available` quote is shown as the current USD price for confirmation. Masked/unknown pricing requires authorized administrator/console verification before order creation.
+
 ## BytePlus Agent Plan matrix
 
 - "Do I hold Agent Plan?": `plans get`, not a refusal or Coding Plan substitution.

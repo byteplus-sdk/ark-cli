@@ -23,7 +23,7 @@ API key selection.
 ## BytePlus configuration boundary
 
 - BytePlus state is stored under `$HOME/.arkcli-bp/`.
-- The control-plane Region is fixed to `ap-southeast-1`. Do not fall back to
+- The profile Region is `ap-southeast-1` or `eu-west-1`. Do not fall back to
   another Region or product.
 - BytePlus supports the `en_us` UI locale only.
 - Do not read or edit files under `$HOME/.arkcli-bp/` directly. Use Ark CLI

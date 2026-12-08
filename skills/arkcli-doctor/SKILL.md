@@ -22,8 +22,8 @@ remote metrics query uses the shared authentication gate.
 ## Product contract
 
 - Use only the BytePlus build and BytePlus state under `~/.arkcli-bp/`.
-- The BytePlus control-plane Region is fixed to `ap-southeast-1`. Never retry a
-  failed diagnosis with another product's or another Region's profile.
+- The BytePlus profile Region is `ap-southeast-1` or `eu-west-1`. Never retry a
+  failed diagnosis with another product's or an unsupported Region's profile.
 - BytePlus supports the `en_us` UI locale only.
 - `arkcli doctor report` is not registered on BytePlus. Never invoke, preview,
   suggest, or emulate it, and never expect `report_suggestion` in model or
@@ -77,6 +77,7 @@ remote metrics query uses the shared authentication gate.
 arkcli doctor
 arkcli doctor account
 arkcli doctor error <code>
+arkcli doctor env
 arkcli doctor infer-endpoint <endpoint-id> [--window 24h] [--auto-bind]
 arkcli doctor model <model-name> [--window 24h] [--auto-bind]
 arkcli doctor +verify-origin <media-url> [media-url...]

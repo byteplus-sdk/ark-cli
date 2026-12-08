@@ -24,7 +24,8 @@ supported local AI agent directories. Internal builds may embed Skills. Public n
 - List supported agents and local detection status.
 - Preview or remove installed Ark CLI Skills.
 - Explain why package installation automatically connected Skills.
-- Explain `--refresh` or `--keep-conflicting`.
+- Explain `--refresh`, `--remove-conflicting`, or the deprecated
+  `--keep-conflicting` no-op.
 
 ## When NOT To Trigger
 
@@ -118,12 +119,16 @@ Default installation:
 - installs each unique target path once;
 - cleans legacy private Ark CLI copies that would otherwise create duplicate
   Skill names;
-- may remove specifically recognized external generation Skills that conflict
-  with Ark CLI routing.
+- keeps every third-party Skill by default, including the two recognized
+  external generation Skills that can win Ark CLI's image/video routing.
 
-Use `arkcli +connect --keep-conflicting` only when the user explicitly wants to
-preserve those recognized external Skills. This flag applies to detected-agent
-installation; isolated `--path` installation does not remove them.
+Installing Ark CLI is not authorization to delete another tool's Skills. The
+recognized conflicts are only removed after the user names them and explicitly
+agrees: on CLI 1.0.77+ re-run with `--remove-conflicting` (exact-name match
+only); on 1.0.76 and older re-run without `--keep-conflicting`.
+`--keep-conflicting` remains accepted as a deprecated no-op, so automated
+installs against 1.0.76 must still pass it. Isolated `--path` installation never
+removes them.
 
 Do not hardcode the supported-agent list in an answer. Use:
 

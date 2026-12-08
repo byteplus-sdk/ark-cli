@@ -53,7 +53,9 @@ arkcli profile create \
   --set-default
 ```
 
-The Region is fixed to `ap-southeast-1`; it normally does not need to be passed.
+The Region is `ap-southeast-1` or `eu-west-1`; the default is `ap-southeast-1`.
+Choose EU explicitly when that is the intended control-plane scope. The MA/public
+runtime still uses its configured AP Southeast host rather than an invented EU host.
 
 ## Flags
 

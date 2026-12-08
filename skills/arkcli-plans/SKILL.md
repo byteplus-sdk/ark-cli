@@ -38,9 +38,9 @@ Read [`../arkcli-shared/SKILL.md`](../arkcli-shared/SKILL.md) first. Read the re
 Read [plans buy](references/arkcli-plans-buy.md) or [plans renew](references/arkcli-plans-renew.md).
 
 1. Collect the explicit plan, tier for purchase, duration, and team quantity or renewal SeatIDs. Do not choose paid parameters for the user.
-2. Run without `--yes` to obtain `agreement_required`, USD prices and `subscribe_url`.
-3. Display `total_amount_usd` / `original_amount_usd`, the target parameters and `subscribe_url` for BytePlus agreement review; obtain explicit confirmation before creating a pre-order.
-4. Only after confirmation, execute the returned `next_step` with `--yes`. It creates an unpaid pre-order and returns `payment_required`, `pre_order_numbers` and `payment_url`; team purchases also create pending seats. Hand off `payment_url` for browser payment. Never claim payment or renewal has completed, and never blindly retry an order-creation failure. The CLI does not return domestic `agreements`.
+2. Run without `--yes` to obtain `agreement_required`, `price_status`, any available USD amounts and `subscribe_url`.
+3. Only when `price_status=available`, display `total_amount_usd` / optional `original_amount_usd` as the quote, together with the target parameters and `subscribe_url`; obtain explicit confirmation before creating a pre-order. `masked` means IAM hid the discounted price and `unknown` means the response did not establish one. In either case the total is absent, not zero: never invent `0`, claim it is free, or automatically run `next_step --yes`; verify the price with an authorized administrator or the console. A real zero quote requires `available` plus numeric `total_amount_usd: 0`.
+4. Only after a price is available and confirmation is explicit, execute the returned `next_step` with `--yes`. It creates an unpaid pre-order and returns `payment_required`, `pre_order_numbers` and `payment_url`; team purchases also create pending seats. Hand off `payment_url` for browser payment. Never claim payment or renewal has completed, and never blindly retry an order-creation failure. The CLI does not return domestic `agreements`.
 
 `--estimate` is a read-only online quote, not Client Preview. `plans buy/renew --dry-run` emits an offline `preview.v1` plan without prices, network, writes, or orders. Its unresolved fields are not backend validation; preview never authorizes adding `--yes`.
 

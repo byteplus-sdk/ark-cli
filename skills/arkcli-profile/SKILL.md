@@ -41,8 +41,8 @@ resources. Selecting a profile does not switch product or tenant.
 
 Shared-package profiles use `agent-plan-team-shared-pool`, created only through the interactive Helper manual-Key flow with administrator permission, an active shared package and a concrete project. Existing shared-package profiles can be selected and inspected, but ordinary/seat Key refresh cannot repair them.
 
-Do not suggest another profile type. The BytePlus Region is fixed to
-`ap-southeast-1`.
+Do not suggest another profile type. The BytePlus profile Region is
+`ap-southeast-1` or `eu-west-1`.
 
 ## When To Trigger
 
