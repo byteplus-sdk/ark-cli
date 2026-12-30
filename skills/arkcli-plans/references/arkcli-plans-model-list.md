@@ -56,6 +56,8 @@ arkcli plans model-list --plan coding-plan --mode routing
       "max_input_tokens": 229376,
       "max_completion_tokens": 65536,
       "input_modalities": ["text", "image", "video"],
+      "supported_reasoning_levels": ["low", "high", "max"],
+      "default_reasoning_level": "max",
       "load": {"status": 1, "level": 2, "score": 0.46, "coverage": 0.92, "updated_at": 1789999999},
       "selected": true
     },
@@ -72,6 +74,8 @@ arkcli plans model-list --plan coding-plan --mode routing
       "max_input_tokens": 229376,
       "max_completion_tokens": 65536,
       "input_modalities": ["text", "image", "video"],
+      "supported_reasoning_levels": ["low", "high", "max", "none"],
+      "default_reasoning_level": "max",
       "load": {"status": 1, "level": 1}
     }
   ]
@@ -95,6 +99,8 @@ arkcli plans model-list --plan coding-plan --mode routing
 | `*.max_input_tokens` | Maximum input-token length; omitted when unavailable |
 | `*.max_completion_tokens` | Maximum output-token length; omitted when unavailable |
 | `*.input_modalities` | Supported input modalities such as `text`, `image`, and `video` |
+| `*.supported_reasoning_levels` | Native reasoning levels in server order from `ModelCapability.Effort.SupportedLevels`; missing or empty means the service did not publish an effort policy |
+| `*.default_reasoning_level` | Native default reasoning level from `ModelCapability.Effort.DefaultLevel`; omit rather than inventing one when absent |
 | `*.load` | Server load snapshot; only `status=1` with `level=1/2/3` means low/medium/high load respectively |
 
 ## Notes
@@ -106,6 +112,7 @@ arkcli plans model-list --plan coding-plan --mode routing
   - Team: reads `ExtraConfig.ArkCodeLatestMappingModelID` from the user's seat.
 - Do not mix the two lists: use `models[]` only for changing the `ark-code-latest` route, and use `direct_models[].model_name` for direct invocation or Agent configuration.
 - Model capability fields come directly from the plan model interface's `ModelCapability`. Missing fields are omitted; do not infer them from model names or overwrite them with another catalog.
+- Reasoning levels apply to both `models[]` and `direct_models[]`; use only the levels and default returned for the same model.
 - The data represents models allowed during the subscription period and is not equivalent to all globally callable models. For trial models, use [`../arkcli-models/`](../../arkcli-models/SKILL.md).
 
 ## References

@@ -150,3 +150,10 @@ Equivalent structured event:
 ```
 
 Sending without or with an empty `custom_tool_use_id` results in a validation error and no invocation of the data plane API. Do not use `user.tool_confirmation`'s `tool_use_id` to replace it; they belong to different event types.
+
+
+## permission_request_id, Self-hosted Hooks, and Multi-stage Tool Events
+
+- **`permission_request_id` echo**: `agent +chat` automatically captures `permission_request_id` from `agent.tool_use` / `agent.mcp_tool_use` and echoes it on `/allow` and `/deny`. Raw submissions can pass `--permission-request-id` to `agent session events send`.
+- **Self-hosted Hooks**: event rendering recognizes `span.hook` and `span.hook_result`; submitting `span.hook_result` via `events send` validates `point`, `hook_request_id`, `payload.status` (`ok|error|timeout|canceled`), and `user_input` `block`/`continue` rules.
+- **Multi-stage tool_use dedupe**: `agent.tool_use`, `agent.mcp_tool_use`, and `agent.custom_tool_use` include a content digest in channel dedupe keys so later stages sharing the same `event_id` are not dropped.

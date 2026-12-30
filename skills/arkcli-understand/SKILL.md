@@ -13,6 +13,8 @@ metadata:
 **CRITICAL — Before starting, you MUST use Read to open [`../arkcli-shared/SKILL.md`](../arkcli-shared/SKILL.md), which contains authentication gates, API Key error recovery, configuration troubleshooting, and command selection order.**
 **CRITICAL — Before running `+understand`, you MUST use Read to open [`references/arkcli-understand.md`](references/arkcli-understand.md) (commands/flags/returns/errors) and [`references/sub-skills.md`](references/sub-skills.md) (purpose and expected output of all 12 sub-skills). Do not construct commands from memory.**
 
+With a known Platform endpoint (including the saved default), a compatible API key and a known BytePlus region/base URL, use the requested data-plane workflow without an SSO preflight. Do not resolve it online or start login just because SSO expired. For target discovery read `arkcli resources list --saved`; add `--include-models` for observed version capabilities only. Preserve hard requirements and do not switch keys, models, profiles or billing without permission. Live metadata, cloud mutations, protected plan actions and local uploads can have separate prerequisites.
+
 ## Core concepts
 
 - `+understand` is **not 12 implementations, but one engine plus a semantic layer**. The underlying engine is the same data-plane Responses API used by `+chat`; each sub-skill is a **recipe** `{modality, fallback model, built-in system prompt}`. When `--model` is omitted, a Platform Profile must use its deployed `Resources.Text.Default` endpoint; only plan profiles use the recipe fallback model.

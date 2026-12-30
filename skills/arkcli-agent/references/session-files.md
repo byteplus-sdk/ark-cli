@@ -238,7 +238,16 @@ Plan output separates mode, proposed plan and checklist, with individual evidenc
 
 ## File example
 
+> `file upload --purpose user_data` enforces Files API MIME restrictions (for example PDF and PNG/JPEG, not `text/csv`); `session resources add --path` also defaults `--purpose` to `user_data`, so pass `--purpose agent` when mounting arbitrary workspace files such as CSV.
+
 ```bash
-arkcli agent file upload --path ./sales.csv --purpose user_data --wait-active --format json
-arkcli agent session resources add sess-xxx --path ./sales.csv --mount-path sales.csv --format json
+arkcli agent file upload --path ./report.pdf --purpose user_data --wait-active --format json
+arkcli agent session resources add sess-xxx --path ./sales.csv --purpose agent --mount-path sales.csv --format json
 ```
+
+
+## Environment Networking Blacklist, SandboxInstance Runtime, and TurnObservation
+
+- **Environment networking**: `agent env create/update` supports `--networking-type limited|unrestricted`, `--allowed-host`, and `--denied-host` (`DeniedHosts` / `denied_hosts`). `--denied-host` is only valid with `unrestricted` and `--allowed-host` only with `limited`; `update` re-validates mutual exclusion after merging with the existing Environment config, so switching modes requires explicitly clearing the conflicting host list.
+- **SandboxInstance create flags**: `agent sandbox-instance create` supports `--runtime loop|codex|dsh` and `--expiration-policy pause|delete`.
+- **Session turn observation**: `agent session get <session-id> --include-turn-observation` returns a degradable `TurnObservation` snapshot (`Status` may be `complete`, `not_found`, or `unavailable`; `OpenTurns` is `null` when unknown and `[]` when confirmed idle).

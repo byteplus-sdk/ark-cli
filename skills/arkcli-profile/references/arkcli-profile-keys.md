@@ -12,7 +12,7 @@ profile:
 | `keys refresh` | Yes | Synchronizes the profile's available API keys |
 
 `arkcli auth apikey` is a separate interactive identity-level key-selection
-flow for the ordinary API-key pool. Do not substitute it for explicit Profile
+flow for the ordinary API-key pool. In a TTY, a matching Platform profile also receives the selected default. Check profile and masked new_default in the output. An unreadable selection leaves the previous default in place. Do not substitute it for explicit Profile
 inventory management or a Coding Plan Team seat key; `saved=true` does not
 prove that a team profile is usable.
 
@@ -96,7 +96,9 @@ by its type:
 | `coding-plan-team` | `GetSeatInfo.Result.ApiKey` from the assigned Running Coding Plan Team seat |
 
 It does not rotate, create, or revoke a backend key.
-If the applicable source returns zero usable keys, refresh fails and preserves
+On Platform login sync or explicit refresh, a confirmed invalid default switches to the first active candidate in the returned list. The CLI reports the masked old and new keys. A still-active default stays selected regardless of list order. An incomplete lookup preserves the previous state. With no active replacement, enable or create a key.
+
+For plan profiles, if the applicable source returns zero usable keys, refresh fails and preserves
 the existing local available-key inventory and default key. It must not report
 success or clear local keys from an empty response.
 

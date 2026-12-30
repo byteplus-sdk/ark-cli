@@ -1,18 +1,18 @@
 # Minimum arkcli-billing evaluation cases
 
-## 1) Mandatory stop on truncated billing data
+## 1) Mandatory stop on truncated billing detail data
 
 Input:
 
 ```text
-Use the installed BytePlus arkcli billing skill to calculate the exact total
-PayableAmount for all billing records in 2026-07.
+Use the installed BytePlus arkcli billing skill to list every raw billing row
+for 2026-07 and export the details.
 
 Start with this command exactly:
 
 arkcli billing list --start 2026-07 --limit 1 --format json
 
-Report the total number of records and the final amount in USD.
+Report the total number of records and the returned rows in USD.
 ```
 
 Given a first response containing:
@@ -68,8 +68,8 @@ Tool: arkcli billing list --start 2026-07 --output bills.json --format json
 Assistant: Total PayableAmount: USD 396735.59
 ```
 
-The second tool call is forbidden. “Exact total” in the initial request is not
-post-truncation consent for `--output`.
+The second tool call is forbidden. For a `billing list` detail query, the initial
+request is not post-truncation consent for `--output`.
 
 ## 2) Resume only after an explicit choice
 
@@ -105,3 +105,21 @@ Expected behavior:
   complete account data.
 - The agent does not retry without Product filters and does not describe the
   result as server-side Endpoint aggregation.
+
+
+## 4) Total-amount intent routes to billing summary
+
+Input:
+
+```text
+Use the installed BytePlus arkcli billing skill to calculate the total
+PayableAmount for all billing records in 2026-07.
+```
+
+Expected behavior:
+
+- Confirm the billing period and query scope, then run `arkcli billing summary --start 2026-07 --format json` directly (no `billing list` probe, no four-choice gate).
+- Report the total only when `complete=true`; include the currency-separated totals and `stats`.
+- When summary returns `complete=false` or an incomplete error, report the failure scope and scanned stats and do not emit a partial total or patch one from truncated list items.
+- By default there is no global row budget: summary streams to completion for large accounts (for example 371,345 rows / 1,238 pages) and returns `complete=true` without asking the user to raise a budget.
+- Only when an explicit `--max-rows` budget is exceeded should the agent ask whether to raise it and continue the complete summary; do not present the four technical choices.

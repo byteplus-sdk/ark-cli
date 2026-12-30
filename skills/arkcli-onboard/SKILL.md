@@ -101,7 +101,7 @@ Step 2  Look for a reusable inference Endpoint
 Step 3  Create an Endpoint
           |
           +--> delegate to arkcli-deploy
-          +--> use read-only checks, state that +deploy has no --dry-run, then obtain explicit confirmation
+          +--> use read-only checks, then obtain explicit confirmation (+deploy --dry-run can preview offline; the preview does not replace confirmation)
           +--> this is the only write in the onboarding workflow
           |
 Step 4  Return the production integration result
@@ -152,7 +152,7 @@ include:
 - Delegate command-specific flags to the owning Skill.
 - Use `--mine --page-all` for reusable Endpoint discovery.
 - Confirm the exact model before deployment.
-- `+deploy` has no Client Preview. Use read-only checks and explicit confirmation before the single write.
+- `+deploy ... --dry-run` only builds an offline conditional plan (no network, no writes); its `unresolved` items need live state and the preview does not replace confirmation. Use read-only checks and explicit confirmation before the single write.
 - Stop on a known failed BytePlus account gate.
 - Do not turn a one-off trial into an Endpoint deployment.
 

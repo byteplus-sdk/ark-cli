@@ -135,9 +135,12 @@ Do not add `--yes` to the preview command, do not treat a request to preview as 
 
 ```bash
 arkcli gen gallery list
+arkcli gen gallery list --project-gallery
 arkcli gen gallery clean --older-than 168h --yes
 arkcli gen gallery clean --all --yes
 ```
+
+To find artifacts saved to the earlier project gallery, run `arkcli gen gallery list --project-gallery` from the original working directory. This read-only command reports paths in `files[].path`; it does not move or delete files.
 
 | flag | Description |
 |---|---|

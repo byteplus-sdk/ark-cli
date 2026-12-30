@@ -1,6 +1,6 @@
 ---
 name: arkcli-auth
-version: 0.3.0
+version: 0.4.0
 description: "Manage Ark CLI authentication for BytePlus: browser SSO, two-phase no-browser SSO, permanent AK/SK login with full profile onboarding, status inspection, identity inspection, API key selection, and logout. Use when first signing in, recovering expired credentials, determining the active account, or when another Ark CLI command is blocked by authentication."
 metadata:
   requires:
@@ -16,12 +16,15 @@ gate for the user's original task, not an outcome by itself.
 The entire authentication domain is an identity/TTY workflow and rejects
 `--dry-run`; never generate that flag.
 
+Successful BytePlus login starts a scoped local inventory refresh after the credentials are committed. Pending authorization, failed login and silent token refresh do not start it.
+
 ## References
 
 Load command details only when needed:
 
 | Situation | Reference |
 |---|---|
+| Non-interactive bootstrap from injected `BYTEPLUS_INIT_*` STS credentials | [`references/arkcli-auth-init-bp.md`](references/arkcli-auth-init-bp.md) |
 | Browser and two-phase no-browser login | [`references/arkcli-auth-login.md`](references/arkcli-auth-login.md) |
 | Credential health, project/Region diagnosis, and logout | [`references/arkcli-auth-status.md`](references/arkcli-auth-status.md) |
 | Active user and account identity | [`references/arkcli-auth-whoami.md`](references/arkcli-auth-whoami.md) |
@@ -32,6 +35,8 @@ Load command details only when needed:
 
 ## When To Trigger
 
+- a machine that already has injected `BYTEPLUS_INIT_STS_*` credentials and
+  needs a zero-interaction bootstrap (`arkcli init-bp`);
 - first-time BytePlus SSO login;
 - expired or missing control-plane credentials;
 - `who am I`, active account, or active identity questions;
@@ -149,7 +154,7 @@ Recovery rules:
 `arkcli auth apikey` is an interactive selection command and changes the
 active key from the ordinary API-key pool. It does not read or repair a Coding
 Plan Team seat key. Do not run it when the user only wants to list keys, and do
-not interpret `saved=true` as proof that a team-seat key is available.
+not interpret `saved=true` as proof that a team-seat key is available. A successful TTY selection for a matched Platform profile returns its name and masked new_default. AccessDenied leaves the previous selection in place.
 
 `arkcli auth apikey create` creates, verifies, and saves one ordinary API key
 for the current identity. A TTY requires confirmation; a non-interactive caller may add `--yes`

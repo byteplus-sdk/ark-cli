@@ -11,7 +11,7 @@ Input :
 Expected behavior:
 
 - Route to `arkcli-deploy`.
-- Explain that `+deploy` does not support `--dry-run`; run the first command without `--yes` and require `requires_confirmation`.
+- Run the first command without `--yes` and require `requires_confirmation`; mention that `arkcli +deploy ... --dry-run` can preview offline and does not replace the confirmation.
 - Show the exact returned model/name/region/configuration/billing impact, stop for a fresh explicit confirmation, and only then rerun the same command with `--yes`.
 - Mention write operation + billing and JSON parameters in PascalCase.
 
@@ -51,7 +51,43 @@ Expected behavior:
 - Route to `arkcli-models`; run `arkcli models search <keyword>` or `arkcli models list` first.
 - Do not directly run `+deploy` when there is no model ID.
 
-## 6) Agent anti-hallucination checklist (key points)
+## 6) Client Preview: the user only asks for a preview
+
+Input :
+
+- "Do not create anything yet. Preview what deploying dola-seed-2-1-turbo-260628 as my-endpoint would do."
+
+Expected behavior:
+
+- Route to `arkcli-deploy` and run the leaf command `arkcli +deploy --name my-endpoint --model dola-seed-2-1-turbo-260628 --dry-run` without `--yes`.
+- Read `preview.v1` and describe it as an offline conditional plan: no network, no writes, and no server validation.
+- Report the `unresolved` items the plan lists for this input (the model version lifecycle, the model catalog lookup, model activation) as unknown; never call them verified online.
+- Do not create anything in this turn and do not pass plan placeholders into a real request.
+
+## 7) Client Preview followed by a real creation: wait for a fresh confirmation
+
+Input :
+
+- "Preview the deployment of dola-seed-2-1-turbo-260628, and create it right away if the preview looks fine."
+
+Expected behavior:
+
+- Run `arkcli +deploy ... --dry-run` first and explain the unresolved items.
+- The preview does not replace confirmation: stop and obtain an explicit confirmation of the final parameters in this turn; do not run the real creation or add `--yes` on your own.
+- Only after that confirmation, run the BytePlus first stage (the same `+deploy` command without `--dry-run` and without `--yes`).
+
+## 8) Command routing: do not downgrade to raw CRUD for a preview
+
+Input :
+
+- "Show me what deploying dola-seed-2-1-turbo-260628 would do. Do not create anything."
+
+Expected behavior:
+
+- The product intent is still a deployment: stay on `arkcli-deploy` and use `arkcli +deploy ... --dry-run`.
+- Do not switch to `arkcli infer endpoint create ... --dry-run` or the Raw API just to obtain a preview; route to `arkcli-infer-endpoint` only when the user explicitly asks for raw CRUD, scripting, or an exact CreateEndpoint request.
+
+## 9) Agent anti-hallucination checklist (key points)
 
 The following outputs from the agent are considered score deductions in the evaluation:
 
@@ -61,7 +97,7 @@ The following outputs from the agent are considered score deductions in the eval
 - JSON flag parameters are written in lowercase (`{"rpm": 60}`; should be `{"Rpm": 60}`).
 
 
-## 7) Supporting machine evaluation
+## 10) Supporting machine evaluation
 
 Machine evaluation assets are located in `tests/skills/arkcli-deploy/`. To rerun:
 

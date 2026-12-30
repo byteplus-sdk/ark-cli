@@ -13,6 +13,8 @@ metadata:
 **CRITICAL — Before starting, MUST first use the Read tool to read [`../arkcli-shared/SKILL.md`](../arkcli-shared/SKILL.md), which contains the authentication gate, configuration troubleshooting, and command selection order.**
 **CRITICAL — Before running `+chat`, be sure to first use the Read tool to read [`references/arkcli-chat.md`](references/arkcli-chat.md). Do not blindly call the command directly.**
 
+With a known Platform endpoint (including the saved default), a compatible API key and a known BytePlus region/base URL, use the requested data-plane workflow without an SSO preflight. Do not resolve it online or start login just because SSO expired. For target discovery read `arkcli resources list --saved`; add `--include-models` for observed version capabilities only. Preserve hard requirements and do not switch keys, models, profiles or billing without permission. Live metadata, cloud mutations, protected plan actions and local uploads can have separate prerequisites.
+
 ## Core concepts
 
 - When `--model` is omitted, the CLI automatically falls back to `resources.text.default` in the active profile. If the user explicitly passes `--model X` and `X` is not equal to that default, ask the user whether to promote it according to "Default drift detection and promote nudge" in [`../arkcli-shared/references/profile-defaults.md`](../arkcli-shared/references/profile-defaults.md).

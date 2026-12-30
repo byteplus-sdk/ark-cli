@@ -78,7 +78,8 @@ For an explicitly requested self-hosted endpoint or BYOK model, this release cov
 | Upload a File to an Existing Session | `arkcli agent session resources add <session-id> --path <file>` | [`references/session-files.md`](references/session-files.md) |
 | Query or Upload Files via the Files API | `arkcli agent file upload/list/get/wait/delete` | [`references/session-files.md`](references/session-files.md) |
 | Manage Memory Stores or Memories | `arkcli agent memory-store ...` | [`references/interfaces-gaps.md`](references/interfaces-gaps.md) |
-| Query MCP/Vault/Credential/MCP OAuth Providers | `arkcli agent vault oauth-provider list` or `arkcli agent vault ...` or `arkcli agent +mcp-login ...` | [`references/mcp-vault.md`](references/mcp-vault.md) |
+| Query MCP/Vault/Credential/MCP OAuth Providers | `arkcli agent vault oauth-provider list` / `arkcli agent vault ...` / `arkcli agent vault credentials validate <vault-id> <cred-id>` / `arkcli agent +mcp-login ...` | [`references/mcp-vault.md`](references/mcp-vault.md) |
+| Configure Agent OpenTelemetry Export (Traces / Metrics) and Probe | `arkcli agent opentelemetry create/get/update/delete/test <agent-id>` | [`references/opentelemetry.md`](references/opentelemetry.md) |
 
 ## Model Discovery: Primary Agent vs Tool Models
 

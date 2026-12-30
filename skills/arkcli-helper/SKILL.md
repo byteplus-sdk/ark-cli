@@ -1,11 +1,11 @@
 ---
 name: arkcli-helper
 version: 0.1.2
-description: "Configure an IDE, editor, or supported local coding agent for BytePlus Platform, Agent Plan, Coding Plan, or their team and shared-package variants: use arkcli helper configure to connect Claude Code, Claude Code Desktop, Codex, OpenCode, OpenClaw, Hermes, Pi, or ZCode to a model/provider or Endpoint, helper list to inspect support, and helper reset for safe rollback. Prefer arkcli-helper over arkcli-auth or arkcli-config when the user's goal is wiring a model into a local coding client, even if profile or API-key setup is also mentioned. MCP injection and unsupported clients are outside the BytePlus Helper surface."
+description: "Configure an IDE, editor, or supported local coding agent for BytePlus Platform, a supported Plan, or a user-supplied base URL/API key/model: use arkcli helper configure to connect a local client, helper params to discover native parameters, helper list/status to inspect installation and configuration, and helper reset for safe rollback. Prefer arkcli-helper over arkcli-auth or arkcli-config when the user's goal is wiring a model into a local coding client, even if profile or API-key setup is also mentioned. MCP injection and unsupported clients are outside the BytePlus Helper surface."
 metadata:
   requires:
     bins: ["arkcli"]
-  cliHelp: "arkcli helper --help"
+  cliHelp: "arkcli helper configure --help;arkcli helper params --help;arkcli helper status --help;arkcli helper reset --help"
 ---
 
 # arkcli helper
@@ -23,8 +23,9 @@ Use this Skill when the user wants to:
   does not name the exact harness yet;
 - add, install, connect, or wire a model/provider into a local coding client;
 - discover which local AI coding clients BytePlus Helper supports;
-- configure Claude Code, Claude Code Desktop, Codex, OpenCode, OpenClaw, Hermes, Pi, or ZCode;
+- configure Claude Code, Claude Code Desktop, Codex, OpenCode, OpenClaw, DeepSeek Harness, Hermes, Pi, ZCode, KimiCode, Grok, WorkBuddy, or Antigravity;
 - connect a client to a BytePlus Platform Endpoint;
+- connect a client to a user-supplied gateway without using a BytePlus profile;
 - configure a client from a personal/team Agent Plan, Coding Plan, or shared-package profile;
 - inspect or remove configuration previously managed by arkcli;
 - choose Codex profile scope versus global scope.
@@ -49,9 +50,35 @@ Skill and use `arkcli-auth` or `arkcli-profile` only for the blocking recovery
 step. Generic local configuration with no client-integration goal belongs to
 `arkcli-config`.
 
+## Custom Connection
+
+When the user supplies a base URL, API key, model, or native client configuration, use custom connection mode. It is local and does not require login, an account profile, a model catalog query, or a Plan key export. Discover the target contract with `arkcli helper params <harness>` or `arkcli helper configure <harness> --help` before requesting values.
+
+```bash
+arkcli helper configure opencode \
+  --base-url https://gateway.example.com/v1 \
+  --api-key @./key.txt \
+  --model my-model \
+  --context-window 131072 \
+  --max-output-tokens 16384 \
+  --input-modality text \
+  --input-modality image \
+  --reasoning=false \
+  --provider-option options.headers.X-Tenant=team-a
+```
+
+- `--base-url`, `--api-key`, and `--model` are required together. Do not combine them with `--profile` or `--endpoint`.
+- Read keys from a literal value, `@file`, or `-` for stdin. Prefer file/stdin input and never print a real key. JSON accepts inline input or `@file`; stdin remains reserved for the key.
+- Prefer direct target flags. Use repeated `--model-option`, `--provider-option`, and `--setting-option` for native fields without a dedicated flag. Use `--additional-model` and model-prefixed options for additional models.
+- HTTPS and loopback HTTP are allowed. Other HTTP endpoints require explicit `--allow-insecure-http`. A base URL is not a full `/chat/completions`, `/responses`, or `/messages` request URL.
+- For global DSH configuration, use `--dsh-config-scope home` (also the default); for a headless-only configuration, use `--dsh-config-scope profile --dsh-profile headless`. Helper enables the credential service in the selected scope so it can read the API-key reference from `.credentials.yaml`, without copying the key into an environment or dotenv file. A home override applies to all profiles without editing their files; configuring another profile alone preserves its activation policy. Reset with the same scope/profile restores the previous activation setting.
+- Custom configure, params, status, and reset are local operations. No Helper command supports `--dry-run`. A successful write does not prove that the client loaded it or that inference succeeded.
+
+Read [custom configuration](references/custom-config.md) for typed options, native JSON, multi-model catalogs, configuration observations, and protected reset.
+
 ## Claude Code Desktop
 
-Use one `claude-code` product with `--claude-profile cli|desktop|all`. Configure/status default to CLI; reset requires an explicit client. Both clients share the selected profile, key, default model, and full model list when configured with `all`. Desktop writes and selects native configuration directly, returning `configured`; restart the app without manual import. Runtime loading and inference remain unverified. macOS uses a launchd-managed local model gateway with stable routes, port, and token; reset removes its service. Other platforms do not install a managed gateway. Read [Desktop configuration](references/claude-code-desktop.md) for restart steps, ownership, and reversible reset.
+Use one `claude-code` product with `--claude-profile cli|desktop|all`. Configure/status default to CLI; reset requires an explicit client. Both clients share the selected profile, key, default model, and full model list when configured with `all`. Desktop writes and selects native configuration directly, returning `configured`; restart the app without manual import. Runtime loading and inference remain unverified. macOS uses a launchd-managed and Windows a Task Scheduler-managed local model gateway with stable routes, port, and token; reset removes its service. Linux installs no gateway and writes a direct configuration. Read [Desktop configuration](references/claude-code-desktop.md) for restart steps, ownership, and reversible reset.
 Each time a user starts the interactive `arkcli helper` wizard, it checks for a personal Coding Plan subscription and a running Coding Plan Team seat. Newly discovered plans are saved as local profiles and appear in the current picker. Expired subscriptions and revoked or unassigned seats appear as unavailable, with the reason. The local profile is preserved and becomes selectable again after renewal or reassignment. When the status is unconfirmed, the profile remains selectable and the wizard checks it again on selection.
 
 ## Product Boundary
@@ -74,10 +101,26 @@ Supported harness IDs:
 - `hermes`
 - `pi`
 - `zcode`
+- `deepseek-harness`
+- `kimi-code`
+- `grok`
+- `workbuddy`
+- `trae`
+- `cursor`
+- `antigravity`
 
-Trae is not accepted because its current integration cannot write model
-provider configuration. Always use `arkcli helper list` as the runtime source
-of truth.
+Trae supports Trae CLI custom models (`$TRAE_HOME/traecli.toml`, backend
+`open_ai`). Cursor supports only Cursor CLI built-in model selection
+(`~/.cursor/cli-config.json`, explicit `--model`); it does not support BYOK.
+Antigravity has no provider table: it reads a user-level `gateway` block
+(`enabled` / `url` / `apiKey` / `wireProtocol`) plus `models.defaultModelId`
+and `models.list`, written to both `~/.gemini/config/config.json` (the file
+current versions read) and `~/.antigravity/settings.json` (older app versions).
+With the `openai` wire protocol Antigravity always posts to
+`{gateway.url}/v1/chat/completions`, so for a BytePlus data-plane base
+(`.../api/v3`, `.../api/plan/v3`, `.../api/coding/v3`) helper writes
+`gateway.url` without the trailing `/v3`; any other base is written verbatim.
+Always use `arkcli helper list` as the runtime source of truth.
 
 A Coding Plan model may be the routing model `ark-code-latest`. Switching its
 route target (Auto smart scheduling or a pinned underlying model) is outside
@@ -95,6 +138,7 @@ candidates in `models[].output_name` as directly invocable ModelNames.
 | `arkcli helper` | Interactive, writes after confirmation | Select profile, Endpoint or model, and client in a TTY wizard. It may offer to install a missing client. |
 | `arkcli helper list` | Read-only | List supported clients, installation state, and settings paths. No login is required. |
 | `arkcli helper configure <harness>` | Non-interactive write | Write model/provider configuration for one supported client. It does not install the client. |
+| `arkcli helper params <harness>` | Read-only | Discover custom-connection flags, native extension scopes, and configuration scope without login. |
 | `arkcli helper reset <harness>` | Non-interactive write | Remove only arkcli-managed model/provider configuration and preserve unrelated settings. |
 
 ## Execution Order
@@ -146,8 +190,8 @@ request
   safer for automated or non-interactive work.
 - Plan configuration uses the API key stored with the selected profile.
   One-off API key overrides are not a substitute for a missing profile key.
-- ZCode writes model-specific metadata to
-  `$ZCODE_HOME/v2/config.json`. It preserves `limit.context` exactly and
+- ZCode dual-writes legacy `$ZCODE_HOME/v2/config.json` and the ZCode 3.14+
+  `$ZCODE_HOME/v2/provider_config.json` provider/model rules. It preserves `limit.context` exactly and
   normalizes binary-KiB `limit.output` values to the decimal token limit
   enforced by the gateway. Plan API `ModelCapability` values win; ArkModels
   fills only missing fields, then the built-in Plan model capability table may
@@ -211,5 +255,7 @@ letters, digits, underscores, or hyphens.
 
 - Read [`references/arkcli-helper.md`](references/arkcli-helper.md) for exact
   command grammar, client paths, Endpoint eligibility, errors, and recovery.
+- Read [`references/custom-config.md`](references/custom-config.md) for custom
+  connections, typed native options, multi-model configuration, and reset.
 - Read [`references/evals.md`](references/evals.md) for trigger, anti-trigger,
   guard, and happy-path evaluation cases.

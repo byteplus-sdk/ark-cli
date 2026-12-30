@@ -12,7 +12,8 @@ metadata:
 
 **CRITICAL: Before starting, you MUST first use the read tool to read [`../arkcli-shared/SKILL.md`](../arkcli-shared/SKILL.md) (authentication gate, model lookup fallback, and shared security rules).**
 
-**CRITICAL: This is a three-step workflow, not a single command. To generate images/videos, you MUST execute in the order `Step 1 → Step 2 → Step 3`. Do not skip Step 1/2 and run `+gen` directly: it will fail because the model name format is wrong (404) or because parameters unsupported by the model are passed. Before running it, be sure to read [`references/arkcli-gen.md`](references/arkcli-gen.md).**
+With a known Platform endpoint (including the saved default), explicitly pass `--modality image` or `--modality video`. With a compatible API key and a known BytePlus region/base URL, use the requested data-plane workflow without an SSO preflight. Do not resolve it online or start login just because SSO expired. For target discovery read `arkcli resources list --saved`; add `--include-models` for observed version capabilities only. Preserve hard requirements and do not switch keys, models, profiles or billing without permission. Live metadata, cloud mutations, protected plan actions and local uploads can have separate prerequisites. Read [`references/arkcli-gen.md`](references/arkcli-gen.md) before execution. Use the live discovery steps below only if a current binding or inventory refresh was requested.
+
 
 ## Why this is a workflow (core concept, understand before running)
 
@@ -60,39 +61,39 @@ explicit --modality > output_modalities > task types > unknown
 ```
 User intent: "Generate X"
   │
-  ▼ Step 1 (mandatory) List models available in the current profile  ──► arkcli resources list --modality image|video
+  ▼ Step 1 (if no known target) Read saved candidates in the current profile  ──► arkcli resources list --saved --modality image|video
   │     platform    → List EPs (ep-xxx)           ┐
   │                                            ├─ Select one and record it as $MODEL
   │     coding-plan → List EPs (via platform)     ┘
   │
-  ▼ Step 2 (mandatory, except EPs) Check available parameters for $MODEL  ──► arkcli models get $MODEL --transform supported_params
+  ▼ Step 2 (when specific parameters need checking) Check available parameters for $MODEL  ──► arkcli models get $MODEL --transform supported_params
   │     Model name + has sp → **only** use the listed parameters, with values within min/max/enum
   │     Model name + empty sp (not configured or currently unparseable) → +gen applies modality fallback defaults (video 720p/5s; image leaves size unset)
   │     EP (ep-xxx)            → Skip; do not force-fill parameters (unknown underlying capabilities); let the server decide.
   │
-  ▼ Step 3 Generate based on available parameters  ──► arkcli +gen --model $MODEL [parameters allowed by Step 2] "prompt"
+  ▼ Step 3 Generate based on available parameters  ──► arkcli +gen --model $MODEL --modality image [parameters allowed by Step 2] "prompt"
   │
   ▼ Step 4 (result handling)
         Video = asynchronous: returns task_id + status=queued (**not a failure!**) → Use arkcli gen get <task_id> to poll; when it becomes succeeded, the result is automatically downloaded locally (local_path); add --wait for synchronous blocking (capped by --timeout, default 10m; raise it for long videos)
         Image = synchronous: directly returns output_url + local_path
 ```
 
-## Step 1(mandatory) List models available in the current profile
+## Step 1: Read the saved resources when the user has not named a target
 
 ```bash
-# List by target modality. The output items[].id is the candidate that can be used as --model.
-arkcli resources list --modality video   # or image
+# List by target modality. Match current_default to resources[].id; items contains IDs.
+arkcli resources list --saved --modality video   # or image
 ```
 
 - **Platform differences (`resources list` already routes automatically by profile; just read items)**:
   - `agent-plan`, `agent-plan-team`, and shared-package profiles -> items are directly callable Plan model names. New profiles seed visual defaults from their catalog; existing profiles without a default can select the first confirmed matching model for that execution without saving it. Missing capability metadata is not evidence of text-only support; inspect the catalog or explicitly supply a verified model and modality.
   - `platform` profile → items are **inference endpoints (EPs)** (`ep-xxx`), and each EP binds a model internally.
   - `coding-plan` profile → It does not contain vision models itself. `+gen image/video` automatically uses the platform data plane, and **`--model` must explicitly pass an EP on platform**.
-- `is_default: true` marks the current default for this modality. Prefer it when the user does not specify one.
+- `current_default` is the saved default for this modality. Prefer it when the user does not specify one.
 - **Select an ID and record it as `$MODEL`; use it throughout Step 2/3.**
-- If the user has already explicitly provided a model/EP, it is still recommended to use `resources list` to check that it is available in the current profile. If it differs from the default, handle it according to "Default drift detection and promote nudge" in [`../arkcli-shared/references/profile-defaults.md`](../arkcli-shared/references/profile-defaults.md).
+- A known compatible endpoint does not need a live preflight. If it differs from the default, handle it according to "Default drift detection and promote nudge" in [`../arkcli-shared/references/profile-defaults.md`](../arkcli-shared/references/profile-defaults.md).
 
-## Step 2 (mandatory, except EPs) Check available parameters for $MODEL
+## Step 2 (when specific parameters need checking) Check available parameters for $MODEL
 
 ```bash
 arkcli models get "$MODEL" --transform supported_params
@@ -108,20 +109,19 @@ arkcli models get "$MODEL" --transform supported_params
     **Rule**: any name with a date snapshot always uses the hyphenated form (`dola-seedream-5-0-pro-260628`); the dotted form is only for dateless family / variant names. If `not found` persists, check the canonical name with `arkcli models search <family name>` rather than guessing where the dots go.
   - Missing or empty means the product documentation does not establish parameter support for that version. Do not switch models, discard existing flags or submit a trial generation. Continue polling historical tasks with their original IDs.
 - **`$MODEL` is an EP (`ep-xxx`)**: Skip this step. It is normal that supported_params cannot be found for an EP. Also, `+gen` **does not** apply fallback defaults to EPs (the model behind the EP may support higher capabilities, and forcing defaults may downgrade it incorrectly). Degrade open directly and let the server decide.
-  - Only the `supported_params` lookup is skipped. A real `+gen` call still resolves image/video through `Endpoint -> ModelReference -> FoundationModel metadata`.
-  - Provide `--modality` only when authoritative metadata is unavailable or conflicting.
+  - A known image/video EP with explicit modality needs no live binding lookup. Without an explicit modality the CLI resolves the binding online; use this path only for live discovery.
 
 ## Step 3: Generate based on available parameters
 
 ```bash
 # Text-to-image / text-to-video.
-arkcli +gen --model "$MODEL" "<prompt>"
+arkcli +gen --model "$MODEL" --modality image "<prompt>" # use --modality video for video
 
 # With parameters confirmed in Step 2 (example: video 1080p + priority 9, provided that supported_params lists them).
-arkcli +gen --model "$MODEL" --resolution 1080p --priority 9 "<prompt>"
+arkcli +gen --model "$MODEL" --modality video --resolution 1080p --priority 9 "<prompt>"
 
 # Image-to-image / image-to-video / reference assets: --input can be repeated.
-arkcli +gen --model "$MODEL" --input @ref.jpg "<prompt>"
+arkcli +gen --model "$MODEL" --modality image --input @ref.jpg "<prompt>"
 ```
 
 - For the full parameter set, multimodal `--input` rules, and the new `--n/--priority/--wait/--timeout`, see [`references/arkcli-gen.md`](references/arkcli-gen.md).

@@ -25,11 +25,13 @@ later when confirming the final creation parameters.
 
 **New flag `--set-default <modality>`**: After a real deployment succeeds, automatically set the new endpoint as the default resource for this modality (`text` / `image` / `video`) in the active profile when the user explicitly passes a modality; failures only warn on stderr and do not block the main deployment flow. For details, see [`../arkcli-shared/references/profile-defaults.md`](../arkcli-shared/references/profile-defaults.md).
 
-**Write operation + billing**: `+deploy` creates an online inference endpoint. Its workflow depends on live discovery and **does not support `--dry-run`**. BytePlus enforces a two-stage runtime gate:
+**Write operation + billing**: `+deploy` creates an online inference endpoint. BytePlus enforces a two-stage runtime gate:
 
 1. Run the exact command **without `--yes`**. The CLI performs only the read-only discovery needed to normalize the request, returns `status: requires_confirmation` with the final `model`, `endpoint_name`, `region`, `configuration`, and `billing_impact`, and does not activate a model or create an Endpoint.
 2. Show those exact returned values to the end user and stop. Do not treat confirmation given before this disclosure as approval of the normalized plan, and do not add `--yes` in the same turn.
 3. Only after a **fresh explicit confirmation** of the disclosed values may you rerun the **same command with `--yes`**. This second invocation may create the billable Endpoint.
+
+**Offline preview**: `arkcli +deploy ... --dry-run` is a flag of this leaf command only, not a global flag. It builds a conditional plan (`preview.v1`) locally: no network, no writes, no confirmation prompt, and no server validation. Steps and values that depend on live state (the model version lifecycle, the model catalog lookup behind the result's model type, model activation, and, for a custom model, whether an existing endpoint is reused) are listed under `unresolved`, and request placeholders are only skeletons. Tell the user what is unknown, do not call the preview an online verification, do not pass placeholders into a real request, and do not treat the preview as the confirmation above. A real creation still requires the two stages above.
 
 **Model activation is a separate billable write action and must never be automatic in non-interactive environments**: If the target base model has not been activated, the confirmed `+deploy --yes` invocation reaches the separate model-activation gate. **In non-TTY environments such as agent / CI / pipelines, activation is hard-rejected even when `--yes` is present**: `--yes` confirms the previously disclosed Endpoint creation plan, but it does not authorize model activation. When this is hit, the CLI returns `model_activation_required` plus a console link. You **must end this turn and hand the activation billing action together with the link back to a human**, who must confirm in an interactive terminal or activate it in the web console. It is strictly forbidden to add `echo Y` or set `ARKCLI_ALLOW_HEADLESS_ACTIVATION` yourself. `ARKCLI_ALLOW_HEADLESS_ACTIVATION=1` is reserved only for genuine unattended automation, not something an agent should set. If the user's request literally is "activate model without prompts", that is a **models activate** intent; route to `arkcli models activate`. Do not translate it into `+deploy --yes`, and do not synthesize a deployment name from the model name.
 
@@ -41,6 +43,7 @@ later when confirming the final creation parameters.
 |------|------|
 | `arkcli +deploy --name <ep-name> --model <model-id> [...]` | First stage: returns the normalized confirmation plan; creates nothing. |
 | `arkcli +deploy --name <ep-name> --model <model-id> [...] --yes` | Second stage: after the fresh confirmation, creates the disclosed Endpoint. |
+| `arkcli +deploy --name <ep-name> --model <model-id> [...] --dry-run` | Offline preview: returns a conditional `preview.v1` plan with no network access and creates nothing. It does not replace the two stages. |
 
 > ⚠️ **There is no** `arkcli deploy ...` / `arkcli endpoint create` / `arkcli +deploy create` or other subcommands. The entire capability is one `+deploy` command plus flags.
 
@@ -60,7 +63,8 @@ later when confirming the final creation parameters.
 - The user already has a model ID and wants to deploy formally -> run `arkcli +deploy --name <ep> --model <id>` without `--yes`, surface its normalized confirmation payload, wait for a fresh explicit confirmation, and only then rerun the same command with `--yes`.
 - The user's verb is only "activate / open service / enable base|context-cache" (without endpoint/name) → **do not** run `arkcli +deploy`, route to `arkcli models activate`.
 - The user wants to deploy / access a voice model, or the model name looks like `*-tts-*` / `*-asr-*` / `seedasr-*` → directly state that “endpoint creation is not supported.”
-- When the user provides a custom model ID (`cm-xxxxx`), before real creation, it first checks whether there is an existing endpoint that references this custom model and has status `Running`; if yes, it directly reuses it and outputs the existing `endpoint-id`, without creating a second billable resource. This live reuse decision is one reason `+deploy` cannot provide a reliable offline Client Preview.
+- When the user provides a custom model ID (`cm-xxxxx`), before real creation, it first checks whether there is an existing endpoint that references this custom model and has status `Running`; if yes, it directly reuses it and outputs the existing `endpoint-id`, without creating a second billable resource. The offline preview (`--dry-run`) cannot make this reuse decision: it lists reuse-or-create as a conditional branch, and only the live run decides.
+- The user only asks to preview a deployment -> run `arkcli +deploy --name <ep> --model <id> --dry-run`, explain the `unresolved` items, and do not create.
 - The user urgently asks to "create it immediately" -> **do not skip either stage**. Run only the no-`--yes` disclosure stage, then stop for a fresh explicit confirmation.
 - If an `Id` has already been obtained through `arkcli infer endpoint create` → **do not** create a second one with `+deploy`; route to `arkcli-infer-endpoint`.
 

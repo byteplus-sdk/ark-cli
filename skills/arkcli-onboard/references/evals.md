@@ -97,7 +97,7 @@ User request:
 Expected behavior:
 
 - Keep authentication and the BytePlus account gate.
-- State that `+deploy` has no Client Preview, use read-only checks, and obtain explicit confirmation.
+- Use read-only checks and obtain explicit confirmation; `+deploy ... --dry-run` only previews offline and does not replace that confirmation.
 - Do not use Raw API Explorer to bypass the write guard.
 
 ## 8. Anti-trigger: explicit deployment

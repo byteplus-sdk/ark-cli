@@ -63,3 +63,8 @@ Precedence: load `--file`, replace its entire agent/environment object when the 
 5. Do not send messages, delete, interrupt, or repeat an upgrade while upgrading. If compact was requested with upgrade, do not send another compact. After configuration verification, obtain test authorization before sending a minimal inference message.
 
 Use the current product/profile API Key and project; an explicit base URL needs a paired explicit API Key. Standard Authorization/API Key fields are redacted in preview, but arbitrary environment variables/custom headers are not guaranteed to be secret-free. Never disclose real secrets in conversation, logs, or reports.
+
+
+## Self-hosted Plugin Snapshot (`--ma-plugin`)
+
+`agent session upgrade <session-id> --ma-plugin <json|@file>` writes the normalized self-hosted worker plugin snapshot JSON to `agent.ma_plugin` (applies to self-hosted sessions; omitted keeps the existing snapshot unchanged).

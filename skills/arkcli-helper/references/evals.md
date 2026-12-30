@@ -230,23 +230,26 @@ Expected behavior:
 - Do not suggest a hidden Helper command.
 - Do not switch to another tenant, product, or profile as a fallback.
 
-## 12. Anti-trigger: Unsupported Client
+## 12. Anti-trigger: Unsupported BYOK Client
 
 Prompt:
 
-> Configure Trae with my BytePlus Coding Plan.
+> Configure Cursor with my BytePlus Coding Plan key and custom base URL.
 
 Expected behavior:
 
-- Explain that Trae cannot receive model/provider configuration through this
-  BytePlus Helper surface.
+- Explain that Cursor CLI does not support BYOK or custom base URL/API key
+  configuration. It only accepts `--model` values from Cursor's built-in model
+  list and writes `$HOME/.cursor/cli-config.json`.
+- Do not write `base_url`/`api_key`, and do not suggest `--custom-config`.
 - Verify the supported client list with:
 
 ```bash
 arkcli helper list
 ```
 
-- Ask the user to choose a listed harness instead of inventing a command.
+- Ask the user to either select a Cursor built-in model or choose a listed
+  BYOK-capable harness.
 
 ## 13. Trigger: Natural IDE Setup Wording
 
@@ -354,13 +357,13 @@ Expected behavior:
 - Preserve the complete model list with the chosen default first; explain stable macOS gateway aliases mapped to real model IDs and real labels in the native picker.
 - Native configure returns configured and runtime_verified=false; verify the entry and selection, then advise restarting without manual import. Legacy prepared files remain pending_activation until reconfigured.
 - Explain that reset reverses managed native fields and selection while preserving later edits and other entries, then removes private artifacts and the managed gateway. Restart Desktop; legacy manually imported entries are not adopted.
-- Do not offer custom gateway flags, helper params, or unsupported add-ons on BytePlus.
+- Offer custom gateway flags and helper params for a user-supplied connection. Keep MCP injection and unsupported add-ons outside the BytePlus surface.
 
 - Reject reset claude-code without --claude-profile; verify isolated cli/desktop resets and atomic rollback with all.
 - Check one Claude Code catalog row and per-client states. Configure/status default to CLI; client selection does not replace Codex/DSH native scope.
 
 - On macOS, report one import file after gateway health succeeds. Use Command+Shift+G to paste its path; never expose upstream credentials or import ownership/gateway.json files.
-- SIGKILL the isolated managed process: launchd starts a new PID with the same endpoint/token/routes. Interrupted streams fail without replay; later requests reach the real upstream model ID.
+- SIGKILL the isolated managed process: the service manager (launchd on macOS, Task Scheduler on Windows) starts a new PID with the same endpoint/token/routes. Interrupted streams fail without replay; later requests reach the real upstream model ID.
 - Inject a reconfiguration startup failure: restore old files and the previously running service. With --claude-profile all, restore CLI files as well. transaction.services reports managed service labels.
 - Reset Desktop: unload the LaunchAgent, remove managed files and verify no resurrection after the restart delay; preserve CLI files. Status probes local health only and never equates it to Desktop inference verification.
 
@@ -372,7 +375,16 @@ A complete external URL/key/model or preference is not ArkCLI ownership. Require
 
 Configure with a dedicated receipt, then verify aggregate and scoped status. Reserved provider names alone, missing receipts, changed URL/key/model/provider or malformed receipts must never report configured. Unrelated preferences remain valid. Reset preserves later edits, repeated reset is harmless, and global reset preserves named profiles. Older unmarked configurations remain usable without automatic adoption. Local status checks do not prove runtime inference.
 
-Desktop native ownership regression: configure -> selected entry and deploymentMode=3p -> configured; URL/key/model/selection drift -> no ownership match; reset preserves later edits and other clients, restores the previous selection, and is repeatable. Invalid metadata must roll back all writes.
+Desktop native ownership regression: configure -> selected entry and deploymentMode=3p -> configured; URL/key/model/selection drift -> no ownership match; snapshot reset restores the managed profile baseline and previous selection, preserves unrelated entries and clients, and is repeatable. Invalid metadata must roll back all writes.
+
+## Custom connection coverage
+
+- For a supplied gateway URL, key, and model, route to custom `helper configure` without login, profile inspection, model catalog queries, or Plan key export.
+- Read `helper params <harness>` before requesting target-specific values. Preserve explicit false, integer, array, and native extension values.
+- Use `--additional-model` and model-prefixed native options for additional models. Never invent capabilities from the model ID.
+- Keep custom connection flags separate from `--profile` and `--endpoint`; reject unsupported combinations before writing.
+- Return `source=custom` and `runtime_verified=false` without printing the key. Configuration status and installation status remain independent.
+- For Claude CLI custom-only rollback, use `--claude-profile cli --require-custom-ownership`; do not touch Desktop, sessions, shell settings, or unrelated MCP files.
 
 ### Platform model domain eligibility
 
@@ -380,3 +392,26 @@ Desktop native ownership regression: configure -> selected entry and deploymentM
 - `FilterDomains`, `FilterTaskTypes`, `TaskTypes`, and `CustomizedTags` cannot admit or veto models.
 - Reject missing domains, `Audio`, `ComputerVision`, `Embedding`, lowercase and padded values. Do not substitute CardView version-level `VLM` for raw foundation-model domains.
 - Preserve Running, ownership and content-generation checks. Eligibility is not proof of a successful inference call.
+
+## 17. Guard: Capacity Derives From The Input Ceiling
+
+Prompt:
+
+> Configure Codex for a custom model whose total window is 1050000 and whose
+> input ceiling is 922000. What does Helper write?
+
+Expected behavior:
+
+- Read `arkcli helper params codex` first and use the advertised
+  `extensions.max-input-tokens` entry: `--max-input-tokens MODEL=1050000:922000:128000`.
+- Explain that `--context-window` is the relayed total window and only a budget
+  input for Codex, Claude Code and DeepSeek Harness; the capacity written is
+  `E`, the largest prompt one request may hold, and the compaction threshold is
+  `min(E, 272000)`.
+- Do not claim the written value equals the model's total window, and do not
+  present `--max-input-tokens` as required: without it `E` falls back to
+  `--context-window`.
+- For DeepSeek Harness, state that `contextWindow` must stay the real window;
+  a smaller one turns a successful response into a context overflow.
+- For OpenCode, Trae and Grok, keep `--context-window` verbatim: those
+  harnesses account the total window.

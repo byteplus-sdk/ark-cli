@@ -130,7 +130,13 @@ arkcli <command> ...
 
 ## Authentication gate
 
-Except for authentication commands, profile inspection, local Skill listing,
+**Local custom Helper exception:** `arkcli helper configure <harness> --base-url <url> --api-key <key|@file|-> --model <id> [--custom-config <JSON|@file>]` writes only the supplied configuration to the target client. It does not use a BytePlus account/profile, require login or a subscription, run `auth status`, refresh credentials, or export a Plan key. The three connection parameters must be explicit. Profile/Platform mode still uses the authentication gate below.
+
+`arkcli helper params <harness>` is local parameter discovery and does not perform authentication. Use the target help/params to request required values and pass direct flags or native options. JSON is a compatibility input, not the preferred workflow.
+
+With a known Platform endpoint (including the saved default), a compatible API key and a known BytePlus region/base URL, use the requested data-plane workflow without an SSO preflight. Do not resolve it online or start login just because SSO expired. For target discovery read `arkcli resources list --saved`; add `--include-models` for observed version capabilities only. Preserve hard requirements and do not switch keys, models, profiles or billing without permission. Live metadata, cloud mutations, protected plan actions and local uploads can have separate prerequisites.
+
+Except for this known-target path, authentication commands, profile inspection, local Skill listing,
 and `arkcli update ...`, check authentication before a remote business command.
 
 **Pending authorization takes precedence over starting another login.** If this turn or the user supplies a previous `stage=authorize_pending` and the user has neither completed authorization nor returned a code, wait. Do not rerun any `auth login`, `config init`, or the original business command. One read-only `auth status` check is allowed: resume if the required valid credentials already exist; `logged_in=false` alone does not establish that the pending session expired or disappeared, so keep waiting. Restart Phase 1 only after an explicit CLI session-expired/missing error or an explicit user request to restart login.

@@ -7,40 +7,11 @@
 | Parameter | Required | Default | Description |
 |------|------|------|------|
 | `--profile` | No | active | Explicit target profile; uses `RebuildForProfile` after the P0-A correction to switch identity for the control-plane request |
-| `--modality` | No | `text` | `text` / `image` / `video` |
+| `--modality` | No | `text` | Live output filter: `text`, `image`, `video`, `audio`, `3d`. Saved inventory also accepts `all` and `unknown`. |
+| `--saved` | No | false | Read only the selected profile's last observation and defaults, without refreshing credentials. |
+| `--include-models` | No | false | With `--saved`, include a separate table of referenced, pinned model versions. |
 
-## Dispatch logic
-
-```
-profile.Type:
-  platform   → ListEndpoints (PageAll) lists all active endpoints by modality
-               filtering (Endpoint.ModelReference.FoundationModel.name
-               → GetFoundationModel → task_types/filter_task_types;
-               unknown stays visible with modality_confidence=unknown and a stderr warning)
-  coding-plan
-    text     → ListCodingPlanVirtualModelID (Edition=personal, BizInfo=PlanTier)
-    image    → uses platform ListEndpoints + modality filter (S10, commit f69be53)
-    video    → same as image
-  coding-plan-team
-    text     → ListCodingPlanVirtualModelID (Edition=enterprise, BizInfo=seat tier)
-    image/video → platform Endpoint pool; invocation requires a compatible pay-as-you-go API key
-```
-
-## Endpoint modality contract
-
-The platform path uses this control-plane relationship:
-
-```text
-Endpoint ID
-  -> ModelReference.FoundationModel.name
-  -> GetFoundationModel
-  -> task_types / filter_task_types
-  -> text | image | video | unknown
-```
-
-- Endpoint names, FoundationModel names, and display names are identifiers, not capability evidence.
-- Dola, Dreamina, Seedream, Seedance, and future branding may appear in examples, but must never be used as image/video routing rules.
-- Missing, unknown, or conflicting task metadata produces `modality_confidence="unknown"`. The item remains visible with a warning for review, but selecting it as a modality default or generating through it still requires authoritative metadata or an explicit `--modality`.
+Platform discovery uses the profile's project and creator scope. The endpoint binding selects the model version. Filter first on declared output modalities, then on the output side of structured task types; unknown is not a match for a specific output filter. Coding Plan text uses plan model IDs. Visible borrowed platform endpoints require a compatible pay-as-you-go key, not a team-seat key.
 
 ## Resolve an Endpoint
 
@@ -67,7 +38,7 @@ Use `supported_workflows`, `generation_modality`, and `requires_user_intent`
 only after the binding has been interpreted. `resource_region` is the
 authoritative Endpoint Region for a stateless Endpoint plus API key call.
 
-## Output format
+## Live output format
 
 ```json
 {
@@ -85,13 +56,18 @@ authoritative Endpoint Region for a stateless Endpoint plus API key call.
 
 `is_default` appears only when items[].id matches `Resources.<modality>.Default` in profile.yaml.
 
-## Differences from the old list format (before 0.1.16)
+## Saved output format
 
-Version 0.1.16 removed all static `profile.AvailableTextModels` / `AvailableImageModels` / `AvailableVideoModels` lists (S2). All data is now fetched in real time through `resources list`. This means:
+```json
+{
+  "profile": "demo", "modality": "image", "current_default": "ep-example",
+  "source": "saved_inventory", "inventory_status": "synced", "live_verified": false,
+  "synced_at": "2026-12-09T07:00:00Z", "items": ["ep-example"],
+  "resources": [{"id": "ep-example", "resource_kind": "endpoint", "modalities": ["image"]}]
+}
+```
 
-- Logic in old scripts that reads `profile.yaml.available_text_models` no longer works.
-- When an Agent needs the "available model list", it MUST run `resources list` and cannot assume that profile.yaml contains it.
-- profile.yaml now stores only defaults (`Resources.<modality>.Default`), not available lists.
+`items` are IDs; match `resources[].id` to `current_default`. There is no saved `item_count` or row-level `is_default`. With `--include-models`, `model_versions` is a separate array. Without an inventory, `source=saved_defaults` and `inventory_status=not_synced`: `items` contains at most the saved default; neither `resources` nor `synced_at` is guaranteed.
 
 ## Difference from `arkcli api ListEndpoints`
 

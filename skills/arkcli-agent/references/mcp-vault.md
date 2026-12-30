@@ -109,3 +109,8 @@ arkcli agent vault oauth-provider list --limit 100 --format json
 arkcli agent vault create --display-name arkcli-mcp-login-vault-20260706 --format json
 arkcli agent +mcp-login --vault-id vlt-xxx --name arkcli-github-mcp-oauth-20260706 --mcp-server-url https://api.githubcopilot.com/mcp/ --format json
 ```
+
+
+## Validate an MCP OAuth Credential
+
+Use `arkcli agent vault credentials validate <vault-id> <credential-id>` (supports `--dry-run`) to call `POST /api/v3/vaults/{vault_id}/credentials/{credential_id}/mcp_oauth_validate`, running OAuth refresh validation and an MCP `initialize` probe. The response returns flat `CredentialValidation` fields (`status`, `refresh`, `mcp_probe`, etc.) directly without a `validation` wrapper.

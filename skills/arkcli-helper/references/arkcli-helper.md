@@ -135,8 +135,9 @@ Helper plan configuration.
 
 ### ZCode model limits
 
-`helper configure zcode` writes `$ZCODE_HOME/v2/config.json` (default
-`$HOME/.zcode/v2/config.json`). For Plan models, each limit comes first from
+`helper configure zcode` dual-writes `$ZCODE_HOME/v2/config.json` (default
+`$HOME/.zcode/v2/config.json`) and the ZCode 3.14+
+`$ZCODE_HOME/v2/provider_config.json` provider/model rules. For Plan models, each limit comes first from
 the Plan API `ModelCapability`; ArkModels fills only missing fields, followed
 by the built-in compatibility table for fields still unknown. Helper does not
 apply a uniform limit or dynamically infer limits from model names.
@@ -215,15 +216,24 @@ BytePlus Helper does not invent a console fallback URL for this case.
 | OpenCode | `opencode` | `$OPENCODE_CONFIG` or `$HOME/.config/opencode/opencode.json` | Restart or reload OpenCode. |
 | OpenClaw | `openclaw` | `$OPENCLAW_CONFIG_PATH` or `$HOME/.openclaw/openclaw.json` | Restart or reload OpenClaw. |
 | Hermes | `hermes` | `$HOME/.hermes/config.yaml` and `$HOME/.hermes/.env` | Restart or reload Hermes. |
-| ZCode | `zcode` | `$ZCODE_HOME/v2/config.json` or `$HOME/.zcode/v2/config.json` | Fully quit ZCode, reopen it, and start a new session; existing sessions do not hot-reload provider config. |
+| ZCode | `zcode` | `$ZCODE_HOME/v2/config.json` and ZCode 3.14+ `$ZCODE_HOME/v2/provider_config.json` | Fully quit ZCode, reopen it, and start a new session; existing sessions do not hot-reload provider config. |
+
+OpenCode keeps the legacy `provider` declaration by default and updates an
+existing native `providers.<id>` entry only when the file already declares it.
 
 `arkcli helper list` reports the Codex catalog path
 `$HOME/.codex/config.toml`. This is an inspection hint, not the default write
 scope. `configure codex` defaults to the named profile file
 `$HOME/.codex/arkcli.config.toml`.
 
-Trae is not supported by the BytePlus Helper command surface because its
-current integration cannot write model provider configuration.
+Trae model configuration writes Trae CLI's `$TRAE_HOME/traecli.toml`
+(default `$HOME/.trae/traecli.toml`) with a `custom` provider and one
+`[[models]]` entry per model. Trae IDE state is not written.
+
+Cursor model configuration writes `$HOME/.cursor/cli-config.json` and requires
+an explicit `--model` value from Cursor's built-in model list. Cursor does not
+support BYOK or custom base URL/API key configuration. MCP remains in
+`$HOME/.cursor/mcp.json` for products that provide MCP injection.
 
 ## Codex Scope
 
@@ -285,6 +295,14 @@ Reset removes only arkcli-managed provider/model entries and preserves
 unrelated user configuration. It still writes immediately, and the Helper
 domain does not register `--dry-run`. Show the exact target and obtain
 explicit confirmation before running it.
+
+`--model-only` is accepted for cross-product parity. For a legacy reset without
+a custom snapshot, BytePlus reset already leaves MCP servers and native-search
+settings untouched. With a custom snapshot, the two modes differ: `--model-only`
+carries the current MCP / native-search sections over while restoring the model
+configuration; a full reset restores the snapshot exactly and can remove MCP
+entries added after configure. Use `--model-only` when only model configuration
+should be rolled back.
 
 ## Errors and Recovery
 

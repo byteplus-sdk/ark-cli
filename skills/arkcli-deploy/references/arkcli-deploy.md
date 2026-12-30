@@ -5,7 +5,7 @@
 ## Key points agents must read (do not skip)
 
 1. Subcommands are exhaustive: only `arkcli +deploy`.**There is no** `arkcli deploy ...` / `arkcli endpoint create` / `arkcli +deploy create`.
-2. **Write operation + billing**: This workflow does not support `--dry-run`. The first invocation without `--yes` returns a `requires_confirmation` plan and creates nothing. After the user sees the normalized plan and gives a fresh explicit confirmation, rerun the same command with `--yes` to create for real.
+2. **Write operation + billing**: The first invocation without `--yes` returns a `requires_confirmation` plan and creates nothing. After the user sees the normalized plan and gives a fresh explicit confirmation, rerun the same command with `--yes` to create for real. `arkcli +deploy ... --dry-run` is a different thing: an offline conditional plan (`preview.v1`) with no network, no writes, no confirmation prompt, and no server validation. It cannot replace this disclosure or the confirmation.
 3. JSON-type flag parameter names are always **PascalCase**: `Rpm`, `Tpm`, `Strategy`, and `Mode`, not lowercase.
 4. When `--model cm-xxxxx` is executed for real, an existing Running endpoint is reused first. It is created only when no reusable endpoint is found.
 
@@ -16,9 +16,12 @@ An invalid or retired version is not fixed by activation, changing the prompt, o
 repeating creation. `--tags` takes an array of Key/Value objects, not a map.
 Quote JSON arguments as complete JSON; single-value flags such as `--model <model-id>`
 need a value. Valid syntax does not prove backend compatibility. Keep the BytePlus
-disclosure/confirmation workflow above; never invent `+deploy --dry-run`.
+disclosure/confirmation workflow above; `+deploy ... --dry-run` only previews offline and does not replace it.
 
 ```bash
+# Offline preview (no network, no writes): a conditional preview.v1 plan; unresolved items need live state
+arkcli +deploy --name my-endpoint --model dola-seed-2-1-turbo-260628 --dry-run
+
 # Stage 1: normalize and disclose the final plan; no model activation or Endpoint creation
 arkcli +deploy --name my-endpoint --model dola-seed-2-1-turbo-260628
 

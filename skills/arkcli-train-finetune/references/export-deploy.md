@@ -24,7 +24,7 @@ Do not copy commands from memory. At each stage, read the references required by
 | `arkcli models custommodel available-quantizations <cm-id>` | Check whether a new deployable version can be created | Always run before quantization |
 | `arkcli models custommodel quantize <cm-id>` | Create a new quantized version | Use `--quantization`; asynchronously returns a new `cm-*` |
 | `arkcli infer endpoint capability get --custom-model-id <cm-id>` | Query supported inference types | Run before deployment |
-| `arkcli +deploy` | Create or reuse an endpoint | It does not support `--dry-run`; restate final inputs and execute only after confirmation |
+| `arkcli +deploy` | Create or reuse an endpoint | `--dry-run` previews offline and does not replace confirmation; restate final inputs and execute only after confirmation |
 
 ## A. Select the Best-Performing Step from an MCJ
 

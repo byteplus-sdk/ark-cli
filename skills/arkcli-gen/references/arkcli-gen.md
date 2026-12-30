@@ -182,10 +182,10 @@ arkcli +gen --model ep-20260416234150-zsd4v --modality video "A Shiba Inu is run
 ```
 
 - `output_url` / `output_urls`: TOS presigned URLs. They **expire after 24 hours**, so do not reference them long term.
-- `local_path` / `local_paths`: local absolute paths written after auto-download is triggered by `--save-to`. They are **persistent artifacts**, so use them instead of URLs when possible. These two parameters do not exist when auto-download is disabled (`--save-to=""`).
+- `local_path` / `local_paths`: absolute paths to successfully downloaded artifacts. The default destination is `.` (the current directory); use `--save-to <dir>` to select another directory or `--save-to=""` to disable downloads. Prefer these paths to URLs when available.
 - `task_id`: only available for video tasks.**Videos are asynchronous by default** — submission immediately returns this id + `status: queued`. Use `arkcli gen get <task_id>` (or `arkcli api arkruntime.get_content_generation_task --params '{"id":"<task_id>"}'`) to poll until `succeeded`, and then retrieve `output_url`. Use `+gen --wait` to block synchronously.
 
-**`--format json`**: outputs the full task object (without `local_path`).
+**`--format json`**: outputs the full generation result, including `local_path` after a successful download and `local_paths` when a list of downloaded paths is available.
 
 In addition to common parameters such as `id / status / output_url / ratio / resolution / duration / frames / generate_audio`, the full object of a video task also echoes extra parameters returned by the server (they appear as needed and are determined by the model and server):
 
